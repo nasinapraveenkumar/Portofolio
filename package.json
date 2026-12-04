@@ -6,10 +6,12 @@
   "scripts": {
     "dev": "vite",
     "dev:backend": "npm --prefix backend run dev",
+    "start": "npm --prefix backend start",
     "start:backend": "npm --prefix backend start",
     "seed": "npm --prefix backend run seed",
     "test:backend": "npm --prefix backend test",
     "build": "vite build",
+    "build:all": "npm install --include=dev && npm --prefix backend install && npm run build",
     "lint": "eslint .",
     "preview": "vite preview"
   },

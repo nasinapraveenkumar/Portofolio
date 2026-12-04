@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: praveen-dynamic-portfolio
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npm --prefix backend install && npm run build
+    startCommand: npm --prefix backend start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SERVE_FRONTEND
+        value: "true"
+      - key: USE_IN_MEMORY_DB
+        value: "false"
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: COOKIE_NAME
+        value: portfolio_admin_token
+      - key: ADMIN_NAME
+        value: Praveen Kumar
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

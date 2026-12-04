@@ -35,9 +35,12 @@ export const createApp = () => {
     })
   );
 
-  const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
-    .split(",")
-    .map((o) => o.trim())
+  const allowedOrigins = [
+    ...(process.env.CLIENT_URL || "http://localhost:5173").split(","),
+    process.env.RENDER_EXTERNAL_URL,
+    process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}` : "",
+  ]
+    .map((o) => (o || "").trim())
     .filter(Boolean);
 
   app.use(
