@@ -39,7 +39,25 @@
   }
 
   .font-serif {
-    font-family: "Playfair Display", serif;
+    font-family: var(--font-serif-custom, "Playfair Display"), serif;
+  }
+
+  .rich-text-content ul {
+    list-style-type: disc;
+    padding-left: 1.25rem;
+  }
+  .rich-text-content ol {
+    list-style-type: decimal;
+    padding-left: 1.25rem;
+  }
+  .rich-text-content a {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+  .rich-text-content blockquote {
+    border-left: 3px solid var(--color-primary);
+    padding-left: 1rem;
+    font-style: italic;
   }
 }
 
@@ -180,5 +198,17 @@
     box-shadow: 0 0 40px
         color-mix(in srgb, var(--color-primary) 35%, transparent),
       0 0 80px color-mix(in srgb, var(--color-primary) 25%, transparent);
+  }
+
+  .reduce-animations *,
+  .reduce-animations *::before,
+  .reduce-animations *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  [data-theme="light"] .portfolio-light-aware .text-white {
+    color: var(--color-foreground);
   }
 }

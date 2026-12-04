@@ -2,16 +2,20 @@ import { Button } from "@/components/Button";
 import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
-const navLinks = [
-  { href: "#about", label: "About" },
-  { href: "#projects", label: "Projects" },
-  { href: "#experience", label: "Experience" },
-  { href: "#testimonials", label: "Testimonials" },
-];
-
-export const Navbar = () => {
+export const Navbar = ({ profile, settings }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+
+  const brandText = profile?.hero?.brandLogoText || "NPK";
+  const ctaButton = profile?.hero?.primaryButton || { text: "Contact Me", link: "#contact" };
+  const navLinks = (settings?.navigationLinks || [
+    { href: "#about", label: "About", enabled: true },
+    { href: "#projects", label: "Projects", enabled: true },
+    { href: "#experience", label: "Experience", enabled: true },
+    { href: "#testimonials", label: "Testimonials", enabled: true },
+  ])
+    .filter((l) => l.enabled !== false)
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
   useEffect(() => {
     const handleScroll = () => {
@@ -19,22 +23,33 @@ export const Navbar = () => {
     };
 
     window.addEventListener("scroll", handleScroll);
-
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  const handleCtaClick = () => {
+    const target = ctaButton.link || "#contact";
+    if (target.startsWith("#")) {
+      const el = document.querySelector(target);
+      if (el) el.scrollIntoView({ behavior: "smooth" });
+    } else {
+      window.open(target, "_blank", "noopener,noreferrer");
+    }
+    setIsMobileMenuOpen(false);
+  };
 
   return (
     <header
       className={`fixed top-0 left-0 right-0 transition-all duration-500 ${
         isScrolled ? "glass-strong py-3" : "bg-transparent py-5"
-      }  z-50`}
+      } z-50`}
     >
       <nav className="container mx-auto px-6 flex items-center justify-between">
         <a
           href="#"
           className="text-xl font-bold tracking-tight hover:text-primary"
         >
-          NPK<span className="text-primary">.</span>
+          {brandText}
+          <span className="text-primary">.</span>
         </a>
 
         {/* Desktop Nav */}
@@ -43,8 +58,8 @@ export const Navbar = () => {
             {navLinks.map((link, index) => (
               <a
                 href={link.href}
-                key={index}
-                className="px-4 py-2 text-sm text-muted-foreground hover:text-foreground rounded-full hover:bg-surface"
+                key={`${link.href}-${index}`}
+                className="px-4 py-2 text-sm text-muted-foreground hover:text-foreground rounded-full hover:bg-surface transition-colors"
               >
                 {link.label}
               </a>
@@ -54,13 +69,16 @@ export const Navbar = () => {
 
         {/* CTA Button */}
         <div className="hidden md:block">
-          <Button size="sm">Contact Me</Button>
+          <Button size="sm" onClick={handleCtaClick}>
+            {ctaButton.text || "Contact Me"}
+          </Button>
         </div>
 
         {/* Mobile Menu Button */}
         <button
           className="md:hidden p-2 text-foreground cursor-pointer"
           onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+          aria-label="Toggle navigation menu"
         >
           {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
@@ -73,7 +91,7 @@ export const Navbar = () => {
             {navLinks.map((link, index) => (
               <a
                 href={link.href}
-                key={index}
+                key={`${link.href}-${index}`}
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="text-lg text-muted-foreground hover:text-foreground py-2"
               >
@@ -81,8 +99,8 @@ export const Navbar = () => {
               </a>
             ))}
 
-            <Button onClick={() => setIsMobileMenuOpen(false)}>
-              Contact Me
+            <Button onClick={handleCtaClick}>
+              {ctaButton.text || "Contact Me"}
             </Button>
           </div>
         </div>

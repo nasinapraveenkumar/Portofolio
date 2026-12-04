@@ -1,64 +1,10 @@
-const experiences = [
-  {
-    period: "Nov 2024 — May 2025",
-    role: "System Operations Intern",
-    company: "TVS Sundram Fasteners Limited",
-    location: "SriCity, Andhra Pradesh",
-    logo: "/tvs-logo.png",
-    description:
-      "Completed a 6-month internship in the System Operations department, supporting daily IT operations, troubleshooting system and network issues, assisting end users, monitoring infrastructure, and maintaining smooth business operations. Collaborated with technical teams to improve system reliability and operational efficiency.",
-    technologies: [
-      "Windows",
-      "Networking",
-      "IT Support",
-      "System Administration",
-      "MS Office",
-      "Hardware Troubleshooting"
-    ],
-    current: false,
-  },
+import { MapPin } from "lucide-react";
+import { RichTextContent } from "@/components/RichTextContent";
+import { resolveAssetUrl } from "@/services/api";
 
-  {
-    period: "2024 — Present",
-    role: "Full Stack Developer",
-    company: "Personal Projects",
-    location: "Remote",
-    logo: "/portfolio-logo.png",
-    description:
-      "Developing full-stack web applications using React, Node.js, Express.js, MongoDB, and Tailwind CSS. Built projects including a Hospital Management System and a modern personal portfolio while strengthening skills in clean UI design, responsive development, and backend integration.",
-    technologies: [
-      "React",
-      "JavaScript",
-      "Node.js",
-      "Express.js",
-      "MongoDB",
-      "Tailwind CSS",
-      "Git",
-      "GitHub"
-    ],
-    current: true,
-  },
+export const Experience = ({ experience = [] }) => {
+  if (experience.length === 0) return null;
 
-  {
-    period: "2023 — Present",
-    role: "DSA & Competitive Programming",
-    company: "Self Learning",
-    location: "Online",
-    logo: "/coding-logo.png",
-    description:
-      "Continuously improving problem-solving skills through Data Structures & Algorithms. Practicing coding challenges, learning algorithmic techniques, and strengthening programming fundamentals while preparing for software engineering interviews and placements.",
-    technologies: [
-      "Java",
-      "C++",
-      "Data Structures",
-      "Algorithms",
-      "Problem Solving"
-    ],
-    current: true,
-  },
-];
-
-export const Experience = () => {
   return (
     <section id="experience" className="py-32 relative overflow-hidden">
       <div
@@ -91,8 +37,8 @@ export const Experience = () => {
             className="text-muted-foreground
            animate-fade-in animation-delay-200"
           >
-            A timeline of my professional growth, from curious beginner to
-            senior engineer leading teams and building products at scale.
+            A timeline of my professional growth, internships, projects, and
+            continuous engineering development.
           </p>
         </div>
 
@@ -102,56 +48,117 @@ export const Experience = () => {
 
           {/* Experience Items */}
           <div className="space-y-12">
-            {experiences.map((exp, idx) => (
-              <div
-                key={idx}
-                className="relative grid md:grid-cols-2 gap-8 animate-fade-in"
-                style={{ animationDelay: `${(idx + 1) * 150}ms` }}
-              >
-                {/* Timeline Dot */}
-                <div className="absolute left-0 md:left-1/2 top-0 w-3 h-3 bg-primary rounded-full -translate-x-1/2 ring-4 ring-background z-10">
-                  {exp.current && (
-                    <span className="absolute inset-0 rounded-full bg-primary animate-ping opacity-75" />
-                  )}
-                </div>
+            {experience.map((exp, idx) => {
+              const period = `${exp.startDate || ""}${
+                exp.currentlyWorking
+                  ? " — Present"
+                  : exp.endDate
+                  ? ` — ${exp.endDate}`
+                  : ""
+              }`;
+              const isLeft = idx % 2 === 0;
 
-                {/* Content */}
+              return (
                 <div
-                  className={`pl-8 md:pl-0 ${
-                    idx % 2 === 0
-                      ? "md:pr-16 md:text-right"
-                      : "md:col-start-2 md:pl-16"
-                  }`}
+                  key={exp._id || idx}
+                  className="relative grid md:grid-cols-2 gap-8 animate-fade-in"
+                  style={{ animationDelay: `${(idx + 1) * 150}ms` }}
                 >
+                  {/* Timeline Dot */}
+                  <div className="absolute left-0 md:left-1/2 top-0 w-3 h-3 bg-primary rounded-full -translate-x-1/2 ring-4 ring-background z-10">
+                    {exp.currentlyWorking && (
+                      <span className="absolute inset-0 rounded-full bg-primary animate-ping opacity-75" />
+                    )}
+                  </div>
+
+                  {/* Content */}
                   <div
-                    className={`glass p-6 rounded-2xl border border-primary/30 hover:border-primary/50 transition-all duration-500`}
+                    className={`pl-8 md:pl-0 ${
+                      isLeft ? "md:pr-16 md:text-right" : "md:col-start-2 md:pl-16"
+                    }`}
                   >
-                    <span className="text-sm text-primary font-medium">
-                      {exp.period}
-                    </span>
-                    <h3 className="text-xl font-semibold mt-2">{exp.role}</h3>
-                    <p className="text-muted-foreground">{exp.company}</p>
-                    <p className="text-sm text-muted-foreground mt-4">
-                      {exp.description}
-                    </p>
-                    <div
-                      className={`flex flex-wrap gap-2 mt-4 ${
-                        idx % 2 === 0 ? "md:justify-end" : ""
-                      }`}
-                    >
-                      {exp.technologies.map((tech, techIdx) => (
-                        <span
-                          key={techIdx}
-                          className="px-3 py-1 bg-surface text-xs rounded-full text-muted-foreground"
-                        >
-                          {tech}
+                    <div className="glass p-6 rounded-2xl border border-primary/30 hover:border-primary/50 transition-all duration-500">
+                      <div
+                        className={`flex items-center gap-3 flex-wrap ${
+                          isLeft ? "md:justify-end" : ""
+                        }`}
+                      >
+                        <span className="text-sm text-primary font-medium">
+                          {period}
                         </span>
-                      ))}
+                        {exp.employmentType && (
+                          <span className="px-2.5 py-0.5 rounded-full bg-surface text-xs text-muted-foreground border border-border">
+                            {exp.employmentType}
+                          </span>
+                        )}
+                      </div>
+
+                      <div
+                        className={`flex items-center gap-3 mt-2 ${
+                          isLeft ? "md:flex-row-reverse" : ""
+                        }`}
+                      >
+                        {exp.companyLogo && (
+                          <img
+                            src={resolveAssetUrl(exp.companyLogo)}
+                            alt={exp.companyName}
+                            className="w-10 h-10 rounded-lg object-cover border border-border flex-shrink-0"
+                          />
+                        )}
+                        <div>
+                          <h3 className="text-xl font-semibold">{exp.position}</h3>
+                          <p className="text-muted-foreground">{exp.companyName}</p>
+                        </div>
+                      </div>
+
+                      {exp.location && (
+                        <div
+                          className={`flex items-center gap-1.5 text-xs text-muted-foreground mt-2 ${
+                            isLeft ? "md:justify-end" : ""
+                          }`}
+                        >
+                          <MapPin className="w-3.5 h-3.5 text-primary" />
+                          <span>{exp.location}</span>
+                        </div>
+                      )}
+
+                      {exp.description && (
+                        <div className="text-sm text-muted-foreground mt-4 text-left">
+                          <RichTextContent html={exp.description} />
+                        </div>
+                      )}
+
+                      {Array.isArray(exp.responsibilities) &&
+                        exp.responsibilities.length > 0 && (
+                          <ul className="mt-3 space-y-1 text-xs text-muted-foreground text-left list-disc list-inside">
+                            {exp.responsibilities.map((item, rIdx) => (
+                              <li key={rIdx}>{item}</li>
+                            ))}
+                          </ul>
+                        )}
+
+                      {Array.isArray(exp.technologies) &&
+                        exp.technologies.length > 0 && (
+                          <div
+                            className={`flex flex-wrap gap-2 mt-4 ${
+                              isLeft ? "md:justify-end" : ""
+                            }`}
+                          >
+                            {exp.technologies.map((tech, techIdx) => (
+                              <span
+                                key={techIdx}
+                                className="px-3 py-1 bg-surface text-xs rounded-full text-muted-foreground"
+                              >
+                                {tech}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                     </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>

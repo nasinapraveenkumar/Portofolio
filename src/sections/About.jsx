@@ -1,32 +1,14 @@
-import { Code2, Lightbulb, Rocket, Users } from "lucide-react";
+import { Code2 } from "lucide-react";
+import { RichTextContent } from "@/components/RichTextContent";
+import { getIconComponent } from "@/utils/iconMap";
+import { resolveAssetUrl } from "@/services/api";
 
-const highlights = [
-  {
-    icon: Code2,
-    title: "Clean Code",
-    description:
-      "Writing maintainable, scalable code that stands the test of time.",
-  },
-  {
-    icon: Rocket,
-    title: "Performance",
-    description:
-      "Optimizing for speed and delivering lightning-fast user experiences.",
-  },
-  {
-    icon: Users,
-    title: "Collaboration",
-    description: "Working closely with teams to bring ideas to life.",
-  },
-  {
-    icon: Lightbulb,
-    title: "Innovation",
-    description:
-      "Staying ahead with the latest technologies and best practices.",
-  },
-];
+export const About = ({ profile }) => {
+  const about = profile?.about || {};
+  const highlights = about.highlights || [];
+  const statistics = about.statistics || [];
+  const customFields = about.customFields || [];
 
-export const About = () => {
   return (
     <section id="about" className="py-32 relative overflow-hidden">
       <div className="container mx-auto px-6 relative z-10">
@@ -35,66 +17,100 @@ export const About = () => {
           <div className="space-y-8">
             <div className="animate-fade-in">
               <span className="text-secondary-foreground text-sm font-medium tracking-wider uppercase">
-                About Me
+                {about.sectionTag || "About Me"}
               </span>
             </div>
 
             <h2 className="text-4xl md:text-5xl font-bold leading-tight animate-fade-in animation-delay-100 text-secondary-foreground">
-              Building the future,
+              {about.heading || "Building the future,"}
               <span className="font-serif italic font-normal text-white">
                 {" "}
-                one component at a time.
+                {about.headingAccent || "one component at a time."}
               </span>
             </h2>
 
+            {about.personalIntroduction && (
+              <div className="text-base font-medium text-foreground/90 animate-fade-in animation-delay-150">
+                <RichTextContent html={about.personalIntroduction} />
+              </div>
+            )}
+
             <div className="space-y-4 text-muted-foreground animate-fade-in animation-delay-200 text-justify">
-              <p>
-                I'm Praveen, a passionate Computer Science Engineering student currently
-  pursuing my third year of B.Tech after completing my Diploma in Engineering.
-  I have a strong interest in Full Stack Web Development, Data Structures &
-  Algorithms, and problem-solving. I enjoy building modern, responsive web
-  applications using React, JavaScript,  and other latest
-  technologies. I'm continuously learning, improving my technical skills, and
-  building real-world projects to prepare for software engineering and
-  internship opportunities.
-              </p>
-              <p>
-                 My interests lie in Full Stack Web Development, Data Structures &
-  Algorithms, and modern web technologies. I enjoy developing responsive,
-  scalable web applications using React, JavaScript, Node.js, and MongoDB,
-  while focusing on clean code, performance, and intuitive user experiences.
-              </p>
-              <p>
-                When I'm not coding, you'll find me exploring new technologies,
-                contributing to open-source projects, or sharing knowledge with
-                the developer community.
-              </p>
+              <RichTextContent html={about.description} />
             </div>
 
-            <div className="glass rounded-2xl p-6 glow-border animate-fade-in animation-delay-300">
-              <p className="text-lg font-medium italic text-foreground">
-                "My goal is to build innovative, user-friendly web applications while continuously learning, solving real-world problems, and growing as a software developer."
-              </p>
-            </div>
-          </div>
-
-          {/* Right Column - Hilights */}
-          <div className="grid sm:grid-cols-2 gap-6">
-            {highlights.map((item, idx) => (
-              <div
-                key={idx}
-                className="glass p-6 rounded-2xl animate-fade-in"
-                style={{ animationDelay: `${(idx + 1) * 100}ms` }}
-              >
-                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-4 hover:bg-primary/20">
-                  <item.icon className="w-6 h-6 text-primary" />
-                </div>
-                <h3 className="text-lg font-semibold mb-2">{item.title}</h3>
-                <p className="text-sm text-muted-foreground">
-                  {item.description}
+            {about.careerObjective && (
+              <div className="glass rounded-2xl p-6 glow-border animate-fade-in animation-delay-300">
+                <p className="text-lg font-medium italic text-foreground">
+                  "{about.careerObjective}"
                 </p>
               </div>
-            ))}
+            )}
+
+            {/* Dynamic Statistics */}
+            {statistics.length > 0 && (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-2">
+                {statistics.map((stat, idx) => (
+                  <div key={idx} className="glass rounded-xl p-4">
+                    <div className="text-2xl font-bold text-primary">
+                      {stat.value}
+                    </div>
+                    <div className="text-xs text-muted-foreground mt-1">
+                      {stat.label}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Custom Information Fields */}
+            {customFields.length > 0 && (
+              <div className="grid sm:grid-cols-2 gap-3">
+                {customFields.map((field, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-center justify-between px-4 py-3 rounded-xl glass text-sm"
+                  >
+                    <span className="text-muted-foreground">{field.label}</span>
+                    <span className="font-medium text-foreground">{field.value}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Right Column - Highlights & Optional About Image */}
+          <div className="space-y-6">
+            {about.profileImage && about.profileImage !== profile?.hero?.profileImage && (
+              <div className="glass rounded-2xl p-2 glow-border max-w-sm mx-auto lg:mx-0">
+                <img
+                  src={resolveAssetUrl(about.profileImage)}
+                  alt="About profile"
+                  className="w-full h-56 object-cover rounded-xl"
+                />
+              </div>
+            )}
+
+            <div className="grid sm:grid-cols-2 gap-6">
+              {highlights.map((item, idx) => {
+                const Icon = getIconComponent(item.icon, Code2);
+                return (
+                  <div
+                    key={idx}
+                    className="glass p-6 rounded-2xl animate-fade-in"
+                    style={{ animationDelay: `${(idx + 1) * 100}ms` }}
+                  >
+                    <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-4 hover:bg-primary/20">
+                      <Icon className="w-6 h-6 text-primary" />
+                    </div>
+                    <h3 className="text-lg font-semibold mb-2">{item.title}</h3>
+                    <p className="text-sm text-muted-foreground">
+                      {item.description}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>

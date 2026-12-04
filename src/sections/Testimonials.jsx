@@ -1,42 +1,25 @@
-import { ChevronLeft, ChevronRight, Quote } from "lucide-react";
+import { ChevronLeft, ChevronRight, Quote, Star } from "lucide-react";
 import { useState } from "react";
+import { resolveAssetUrl } from "@/services/api";
 
-const testimonials = [
-  {
-    quote:
-      "Praveen is a dedicated developer who is always eager to learn new technologies. His problem-solving skills and commitment to delivering quality work make him an excellent teammate.",
-    author: "Venkata Eswar Kumar Gadiparthi",
-    role: "FULL-STACK DEVELOPER & PROBLEM-SOLVING SPECIALIST",
-    avatar: "/friends/eswar.jpeg",
-  },
-  {
-    quote:
-      "Working with Praveen on academic and development projects has been a great experience. He consistently writes clean code and approaches every challenge with determination.",
-    author: "Balaji Sudarshan Reddy",
-    role: "FULL-STACK DEVELOPER & GRAPHICS DESIGNER",
-    avatar: "/friends/balaji.jpeg",
-  },
-  {
-    quote:
-      "Praveen is passionate about Full Stack Development and always helps the team find effective solutions. His dedication and willingness to learn stand out.",
-    author: "Manoj Kumar Boggavarapu",
-    role: "JAVA FULL-STACK DEVELOPER",
-    avatar: "/friends/manoj.jpeg",
-  },
-];
-
-export const Testimonials = () => {
+export const Testimonials = ({ testimonials = [] }) => {
   const [activeIdx, setActiveIdx] = useState(0);
+
+  if (testimonials.length === 0) return null;
+
+  const safeIdx = activeIdx >= testimonials.length ? 0 : activeIdx;
+  const current = testimonials[safeIdx];
 
   const next = () => {
     setActiveIdx((prev) => (prev + 1) % testimonials.length);
-  };  
+  };
 
   const previous = () => {
     setActiveIdx(
       (prev) => (prev - 1 + testimonials.length) % testimonials.length
     );
   };
+
   return (
     <section id="testimonials" className="py-32 relative overflow-hidden">
       <div
@@ -44,15 +27,9 @@ export const Testimonials = () => {
        w-[800px] h-[800px] bg-primary/5
         rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2"
       />
-      <div
-        className="container mx-auto 
-      px-6 relative z-10"
-      >
+      <div className="container mx-auto px-6 relative z-10">
         {/* Section Header */}
-        <div
-          className="text-center max-w-3xl 
-        mx-auto mb-16"
-        >
+        <div className="text-center max-w-3xl mx-auto mb-16">
           <span
             className="text-secondary-foreground 
           text-sm font-medium tracking-wider 
@@ -66,10 +43,7 @@ export const Testimonials = () => {
           animation-delay-100 text-secondary-foreground"
           >
             Kind words from{" "}
-            <span
-              className="font-serif italic 
-            font-normal text-white"
-            >
+            <span className="font-serif italic font-normal text-white">
               amazing people.
             </span>
           </h2>
@@ -84,56 +58,82 @@ export const Testimonials = () => {
                 <Quote className="w-6 h-6 text-primary-foreground" />
               </div>
 
-              <blockquote className="text-xl md:text-2xl font-medium leading-relaxed mb-8 pt-4">
-                "{testimonials[activeIdx].quote}"
+              {current.rating && (
+                <div className="flex items-center gap-1 pt-2 mb-4">
+                  {[...Array(5)].map((_, i) => (
+                    <Star
+                      key={i}
+                      className={`w-4 h-4 ${
+                        i < current.rating
+                          ? "text-highlight fill-highlight"
+                          : "text-muted-foreground/30"
+                      }`}
+                    />
+                  ))}
+                </div>
+              )}
+
+              <blockquote className="text-xl md:text-2xl font-medium leading-relaxed mb-8 pt-2">
+                "{current.review}"
               </blockquote>
 
               <div className="flex items-center gap-4">
-                <img
-                  src={testimonials[activeIdx].avatar}
-                  alt={testimonials[activeIdx].author}
-                  className="w-14 h-14 rounded-full object-cover ring-2 ring-primary/20"
-                />
-                <div>
-                  <div className="font-semibold">
-                    {testimonials[activeIdx].author}
+                {current.profileImage ? (
+                  <img
+                    src={resolveAssetUrl(current.profileImage)}
+                    alt={current.personName}
+                    className="w-14 h-14 rounded-full object-cover ring-2 ring-primary/20"
+                  />
+                ) : (
+                  <div className="w-14 h-14 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-lg">
+                    {current.personName?.charAt(0) || "T"}
                   </div>
+                )}
+                <div>
+                  <div className="font-semibold">{current.personName}</div>
                   <div className="text-sm text-muted-foreground">
-                    {testimonials[activeIdx].role}
+                    {current.designation}
+                    {current.company ? ` · ${current.company}` : ""}
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Testimonials Navigation */}
-            <div className="flex items-center justify-center gap-4 mt-8">
-              <button
-                className="p-3 rounded-full glass hover:bg-primary/10 hover:text-primary transition-all"
-                onClick={previous}
-              >
-                <ChevronLeft />
-              </button>
+            {testimonials.length > 1 && (
+              <div className="flex items-center justify-center gap-4 mt-8">
+                <button
+                  className="p-3 rounded-full glass hover:bg-primary/10 hover:text-primary transition-all"
+                  onClick={previous}
+                  aria-label="Previous testimonial"
+                >
+                  <ChevronLeft />
+                </button>
 
-              <div className="flex gap-2">
-                {testimonials.map((_, idx) => (
-                  <button
-                    onClick={() => setActiveIdx(idx)}
-                    className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                      idx === activeIdx
-                        ? "w-8 bg-primary"
-                        : "bg-muted-foreground/30 hover:bg-muted-foreground/50"
-                    }`}
-                  />
-                ))}
+                <div className="flex gap-2">
+                  {testimonials.map((_, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => setActiveIdx(idx)}
+                      aria-label={`View testimonial ${idx + 1}`}
+                      className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                        idx === safeIdx
+                          ? "w-8 bg-primary"
+                          : "bg-muted-foreground/30 hover:bg-muted-foreground/50"
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                <button
+                  onClick={next}
+                  className="p-3 rounded-full glass hover:bg-primary/10 hover:text-primary transition-all"
+                  aria-label="Next testimonial"
+                >
+                  <ChevronRight />
+                </button>
               </div>
-
-              <button
-                onClick={next}
-                className="p-3 rounded-full glass hover:bg-primary/10 hover:text-primary transition-all"
-              >
-                <ChevronRight />
-              </button>
-            </div>
+            )}
           </div>
         </div>
       </div>

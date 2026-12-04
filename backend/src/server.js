@@ -1,0 +1,130 @@
+import dotenv from "dotenv";
+dotenv.config();
+
+import express from "express";
+import path from "path";
+import { fileURLToPath } from "url";
+import cors from "cors";
+import helmet from "helmet";
+import cookieParser from "cookie-parser";
+import morgan from "morgan";
+
+import { connectDatabase } from "./config/database.js";
+import { ensureSeeded } from "./scripts/seedData.js";
+import { UPLOADS_ROOT } from "./utils/fileHelper.js";
+import { sanitizeRequestMiddleware } from "./middleware/sanitizeMiddleware.js";
+import { apiRateLimiter } from "./middleware/rateLimiter.js";
+import { notFoundHandler, errorHandler } from "./middleware/errorHandler.js";
+
+import authRoutes from "./routes/authRoutes.js";
+import publicRoutes from "./routes/publicRoutes.js";
+import adminRoutes from "./routes/adminRoutes.js";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+export const createApp = () => {
+  const app = express();
+
+  app.set("trust proxy", 1);
+
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: "cross-origin" },
+      contentSecurityPolicy: false,
+    })
+  );
+
+  const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean);
+
+  app.use(
+    cors({
+      origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin)) {
+          callback(null, true);
+        } else {
+          callback(new Error("Not allowed by CORS"));
+        }
+      },
+      credentials: true,
+    })
+  );
+
+  if (process.env.NODE_ENV !== "test") {
+    app.use(morgan("dev"));
+  }
+
+  app.use(express.json({ limit: "2mb" }));
+  app.use(express.urlencoded({ extended: true, limit: "2mb" }));
+  app.use(cookieParser());
+  app.use(sanitizeRequestMiddleware);
+
+  // Serve uploaded files safely
+  app.use(
+    "/uploads",
+    express.static(UPLOADS_ROOT, {
+      setHeaders: (res) => {
+        res.setHeader("X-Content-Type-Options", "nosniff");
+      },
+    })
+  );
+
+  // Health check
+  app.get("/api/health", (req, res) => {
+    res.json({
+      success: true,
+      status: "ok",
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+  // API Routes
+  app.use("/api", apiRateLimiter);
+  app.use("/api/auth", authRoutes);
+  app.use("/api/public", publicRoutes);
+  app.use("/api/admin", adminRoutes);
+
+  // Optional production single-server frontend serving
+  if (process.env.SERVE_FRONTEND === "true") {
+    const distDir = path.resolve(__dirname, "../../dist");
+    app.use(express.static(distDir));
+    app.get("*", (req, res, next) => {
+      if (req.path.startsWith("/api") || req.path.startsWith("/uploads")) {
+        return next();
+      }
+      res.sendFile(path.join(distDir, "index.html"));
+    });
+  }
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+
+  return app;
+};
+
+const startServer = async () => {
+  try {
+    await connectDatabase();
+    await ensureSeeded();
+
+    const app = createApp();
+    const port = Number(process.env.PORT || 5000);
+    app.listen(port, () => {
+      console.log(`Portfolio backend server running on http://localhost:${port}`);
+    });
+  } catch (err) {
+    console.error("Failed to start server:", err);
+    process.exit(1);
+  }
+};
+
+// Only auto-start when executed directly (not when imported in tests)
+const isDirectExecution =
+  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename);
+
+if (isDirectExecution) {
+  startServer();
+}
