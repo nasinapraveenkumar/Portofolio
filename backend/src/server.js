@@ -39,6 +39,10 @@ export const createApp = () => {
     ...(process.env.CLIENT_URL || "http://localhost:5173").split(","),
     process.env.RENDER_EXTERNAL_URL,
     process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}` : "",
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "",
+    process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : "",
   ]
     .map((o) => (o || "").trim())
     .filter(Boolean);

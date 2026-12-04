@@ -7,7 +7,8 @@ export const getCookieName = () => process.env.COOKIE_NAME || "portfolio_admin_t
 
 export const getCookieOptions = () => {
   const isProd = process.env.NODE_ENV === "production";
-  const sameOriginProd = process.env.SERVE_FRONTEND === "true";
+  const sameOriginProd =
+    process.env.SERVE_FRONTEND === "true" || Boolean(process.env.VERCEL);
   const maxAgeDays = 7;
   return {
     httpOnly: true,

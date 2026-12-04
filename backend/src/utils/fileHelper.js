@@ -4,7 +4,9 @@ import { fileURLToPath } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-export const UPLOADS_ROOT = path.resolve(__dirname, "../../uploads");
+export const UPLOADS_ROOT = process.env.VERCEL
+  ? path.resolve("/tmp", "uploads")
+  : path.resolve(__dirname, "../../uploads");
 
 /**
  * Safely removes a previously uploaded file if it resides inside /uploads/.
