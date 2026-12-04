@@ -44,16 +44,17 @@ export const createApp = () => {
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
       : "",
   ]
-    .map((o) => (o || "").trim())
+    .map((o) => (o || "").trim().replace(/\/+$/, ""))
     .filter(Boolean);
 
   app.use(
     cors({
       origin: (origin, callback) => {
-        if (!origin || allowedOrigins.includes(origin)) {
+        const normalizedOrigin = origin ? origin.replace(/\/+$/, "") : "";
+        if (!normalizedOrigin || allowedOrigins.includes(normalizedOrigin)) {
           callback(null, true);
         } else {
-          callback(new Error("Not allowed by CORS"));
+          callback(new Error(`Not allowed by CORS: ${normalizedOrigin}`));
         }
       },
       credentials: true,
