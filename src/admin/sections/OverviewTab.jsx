@@ -15,6 +15,7 @@ import {
   Plus,
   RefreshCw,
   Smartphone,
+  Sparkles,
   Tablet,
   Upload,
 } from "lucide-react";
@@ -188,6 +189,13 @@ export const OverviewTab = ({ onNavigate, onOpenPreview }) => {
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl glass hover:border-primary/40 text-xs font-medium"
           >
             <Upload className="w-4 h-4 text-primary" /> Upload Resume
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate("resume-import")}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary/15 text-primary hover:bg-primary/25 text-xs font-medium"
+          >
+            <Sparkles className="w-4 h-4" /> Auto-Fill from Resume
           </button>
           <button
             type="button"

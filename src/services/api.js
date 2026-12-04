@@ -162,4 +162,24 @@ export const adminApi = {
       method: "DELETE",
       body: { url },
     }),
+
+  // Smart Resume Auto-Parser & Review Import
+  parseResumeFile: (file) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    return apiRequest("/api/admin/resume-import/parse", {
+      method: "POST",
+      body: formData,
+    });
+  },
+  parseResumeText: (rawText) =>
+    apiRequest("/api/admin/resume-import/parse", {
+      method: "POST",
+      body: { rawText },
+    }),
+  applyResumeImport: (payload) =>
+    apiRequest("/api/admin/resume-import/apply", {
+      method: "POST",
+      body: payload,
+    }),
 };

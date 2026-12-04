@@ -18,7 +18,11 @@ import {
   deleteResume,
   deleteUploadedAsset,
 } from "../controllers/uploadController.js";
-import { uploadImage, uploadDocument, uploadResumePdf } from "../middleware/upload.js";
+import {
+  parseUploadedResume,
+  applyReviewedResumeImport,
+} from "../controllers/resumeImportController.js";
+import { uploadImage, uploadDocument, uploadResumePdf, uploadResumeForParse } from "../middleware/upload.js";
 import { RESOURCE_CONFIGS } from "../services/resourceConfig.js";
 import { createCrudHandlers } from "../controllers/crudControllerFactory.js";
 import {
@@ -62,6 +66,10 @@ router.post("/uploads/document", uploadDocument.single("file"), handleDocumentUp
 router.post("/uploads/resume", uploadResumePdf.single("file"), handleResumeUpload);
 router.delete("/uploads/resume", deleteResume);
 router.delete("/uploads/file", deleteUploadedAsset);
+
+// Smart Resume Auto-Parser & Review Import
+router.post("/resume-import/parse", uploadResumeForParse.single("file"), parseUploadedResume);
+router.post("/resume-import/apply", applyReviewedResumeImport);
 
 // Dynamic CRUD resources
 const RESOURCE_VALIDATORS = {

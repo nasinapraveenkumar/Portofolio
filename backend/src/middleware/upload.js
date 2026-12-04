@@ -84,3 +84,19 @@ export const uploadResumePdf = multer({
     }
   },
 });
+
+const PARSE_RESUME_EXTS = new Set([".pdf", ".txt", ".md"]);
+const PARSE_RESUME_MIMES = new Set(["application/pdf", "text/plain", "text/markdown"]);
+
+export const uploadResumeForParse = multer({
+  storage: createStorage("documents"),
+  limits: { fileSize: maxDocMB * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (PARSE_RESUME_EXTS.has(ext) || PARSE_RESUME_MIMES.has(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new AppError("Supported resume formats for auto-parsing: PDF, TXT, or MD.", 400));
+    }
+  },
+});

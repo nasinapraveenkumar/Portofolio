@@ -10,6 +10,7 @@ import { CollectionManager } from "./sections/CollectionManager";
 import { ContactInfoManager } from "./sections/ContactInfoManager";
 import { MessagesManager } from "./sections/MessagesManager";
 import { ResumeManager } from "./sections/ResumeManager";
+import { ResumeImportManager } from "./sections/ResumeImportManager";
 import { SeoManager } from "./sections/SeoManager";
 import { AppearanceManager } from "./sections/AppearanceManager";
 
@@ -57,6 +58,9 @@ const AdminWorkspace = () => {
     if (activeTab === "contact") return <ContactInfoManager />;
     if (activeTab === "messages") return <MessagesManager />;
     if (activeTab === "resume") return <ResumeManager />;
+    if (activeTab === "resume-import") {
+      return <ResumeImportManager onNavigate={(tab) => setActiveTab(tab)} />;
+    }
     if (activeTab === "seo") return <SeoManager />;
     if (activeTab === "appearance") return <AppearanceManager />;
     if (COLLECTION_RESOURCES.has(activeTab)) {

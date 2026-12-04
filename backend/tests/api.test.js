@@ -216,11 +216,98 @@ describe("Portfolio Backend Security, Auth, Public APIs, and Admin CRUD", () => 
       const downloadRes = await request(app).get("/api/public/resume/download");
       assert.equal(downloadRes.status, 200);
 
-      const delResumeRes = await agent.delete("/api/admin/uploads/resume");
-      assert.equal(delResumeRes.status, 200);
+    const delResumeRes = await agent.delete("/api/admin/uploads/resume");
+    assert.equal(delResumeRes.status, 200);
     } finally {
       if (fs.existsSync(dummyPdfPath)) fs.unlinkSync(dummyPdfPath);
     }
+  });
+
+  it("parses resume text/file and applies admin-reviewed edits to portfolio", async () => {
+    const sampleResume = `
+Praveen Kumar Nasina
+Full Stack Developer
+Nellore, India | praveen.dev@example.com | +91 9014085323
+https://github.com/nasinapraveenkumar | https://linkedin.com/in/praveen
+
+SUMMARY
+Passionate software developer specializing in React, Node.js, and MongoDB.
+
+SKILLS
+Frontend: React, Tailwind CSS, TypeScript
+Backend: Node.js, Express.js, MongoDB
+
+EXPERIENCE
+Software Intern | Acme Tech | Jan 2025 - May 2025
+- Built REST APIs with Express.js and MongoDB
+
+PROJECTS
+Smart Resume Parser | React, Node.js, MongoDB | https://github.com/nasinapraveenkumar/parser
+- Automated resume extraction workflow with review editor.
+
+EDUCATION
+B.Tech in Computer Science | 2024 - 2027 | CGPA: 8.9
+NBKR Institute of Science and Technology
+
+CERTIFICATIONS
+AWS Certified Cloud Practitioner | Amazon Web Services | 2025
+`;
+
+    const parseRes = await agent
+      .post("/api/admin/resume-import/parse")
+      .send({ rawText: sampleResume });
+
+    assert.equal(parseRes.status, 200);
+    assert.equal(parseRes.body.data.profile.fullName, "Praveen Kumar Nasina");
+    assert.equal(parseRes.body.data.profile.email, "praveen.dev@example.com");
+    assert.ok(parseRes.body.data.skills.length >= 5);
+    assert.ok(parseRes.body.data.projects.length >= 1);
+    assert.ok(parseRes.body.data.experience.length >= 1);
+    assert.ok(parseRes.body.data.education.length >= 1);
+    assert.ok(parseRes.body.data.certifications.length >= 1);
+
+    // Simulate admin reviewing & editing a detected project title before applying
+    const editedProjects = parseRes.body.data.projects.map((p) => ({
+      ...p,
+      title: `${p.title} (Reviewed)`,
+    }));
+
+    const applyRes = await agent.post("/api/admin/resume-import/apply").send({
+      applySections: {
+        profile: true,
+        "social-links": false,
+        skills: true,
+        projects: true,
+        experience: false,
+        education: false,
+        certifications: true,
+        achievements: false,
+      },
+      importModes: {
+        skills: "merge",
+        projects: "merge",
+        certifications: "merge",
+      },
+      profile: {
+        ...parseRes.body.data.profile,
+        fullName: "Praveen Kumar",
+      },
+      skills: parseRes.body.data.skills,
+      projects: editedProjects,
+      certifications: parseRes.body.data.certifications,
+    });
+
+    assert.equal(applyRes.status, 200);
+    assert.equal(applyRes.body.data.profileUpdated, true);
+    assert.ok(applyRes.body.data.projects >= 1);
+    assert.ok(applyRes.body.data.certifications >= 1);
+
+    const publicAfter = await request(app).get("/api/public/portfolio");
+    assert.ok(
+      publicAfter.body.data.projects.some((p) =>
+        p.title.includes("(Reviewed)")
+      )
+    );
   });
 
   it("returns dashboard statistics and clears session on logout", async () => {

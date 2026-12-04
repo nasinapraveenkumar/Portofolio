@@ -47,6 +47,7 @@ export const ADMIN_NAV_ITEMS = [
   { id: "contact", label: "Contact Info", icon: PhoneCall },
   { id: "messages", label: "Messages", icon: Mail },
   { id: "resume", label: "Resume PDF", icon: FileText },
+  { id: "resume-import", label: "Resume Auto-Fill", icon: Sparkles },
   { id: "seo", label: "SEO Settings", icon: Search },
   { id: "appearance", label: "Appearance & Order", icon: Palette },
 ];
