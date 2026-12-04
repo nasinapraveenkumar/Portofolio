@@ -70,9 +70,19 @@ export const createApp = () => {
   app.use(cookieParser());
   app.use(sanitizeRequestMiddleware);
 
-  // Serve uploaded files safely
+  // Serve uploaded files safely (allow configured portfolio origins to embed PDFs in iframe previews)
   app.use(
     "/uploads",
+    (req, res, next) => {
+      res.removeHeader("X-Frame-Options");
+      if (allowedOrigins.length > 0) {
+        res.setHeader(
+          "Content-Security-Policy",
+          `frame-ancestors 'self' ${allowedOrigins.join(" ")}`
+        );
+      }
+      next();
+    },
     express.static(UPLOADS_ROOT, {
       setHeaders: (res) => {
         res.setHeader("X-Content-Type-Options", "nosniff");

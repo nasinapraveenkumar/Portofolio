@@ -213,6 +213,11 @@ describe("Portfolio Backend Security, Auth, Public APIs, and Admin CRUD", () => 
       assert.equal(uploadRes.status, 201);
       assert.ok(uploadRes.body.data.fileUrl.startsWith("/uploads/documents/"));
 
+      const staticPdfRes = await request(app).get(uploadRes.body.data.fileUrl);
+      assert.equal(staticPdfRes.status, 200);
+      assert.equal(staticPdfRes.headers["x-frame-options"], undefined);
+      assert.ok(staticPdfRes.headers["content-security-policy"]?.includes("frame-ancestors"));
+
       const downloadRes = await request(app).get("/api/public/resume/download");
       assert.equal(downloadRes.status, 200);
 

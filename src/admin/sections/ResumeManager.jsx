@@ -156,8 +156,16 @@ export const ResumeManager = () => {
           </div>
 
           <div className="glass rounded-2xl overflow-hidden border border-border">
-            <div className="px-5 py-3 border-b border-border text-xs font-medium text-muted-foreground">
-              Resume PDF Preview
+            <div className="px-5 py-3 border-b border-border flex items-center justify-between text-xs font-medium text-muted-foreground">
+              <span>Resume PDF Preview</span>
+              <a
+                href={resolveAssetUrl(resume.fileUrl)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary hover:underline"
+              >
+                Open PDF in New Tab
+              </a>
             </div>
             <iframe
               src={resolveAssetUrl(resume.fileUrl)}
