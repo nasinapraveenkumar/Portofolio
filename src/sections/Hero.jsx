@@ -20,6 +20,8 @@ export const Hero = ({ profile, skills = [], socialLinks = [], settings }) => {
 
   const [phraseIdx, setPhraseIdx] = useState(0);
   const [showResumePreview, setShowResumePreview] = useState(false);
+  const [downloadingResume, setDownloadingResume] = useState(false);
+  const [resumeError, setResumeError] = useState("");
 
   useEffect(() => {
     if (animatedTexts.length <= 1) return;
@@ -68,9 +70,33 @@ export const Hero = ({ profile, skills = [], socialLinks = [], settings }) => {
     }
   };
 
-  const handleSecondaryAction = () => {
+  const handleSecondaryAction = async () => {
+    setResumeError("");
     if (hasResume) {
-      window.open(getResumeDownloadUrl(), "_blank", "noopener,noreferrer");
+      setDownloadingResume(true);
+      try {
+        const res = await fetch(getResumeDownloadUrl(), {
+          credentials: "include",
+        });
+        if (!res.ok) {
+          const ct = res.headers.get("content-type") || "";
+          const errData = ct.includes("application/json") ? await res.json() : {};
+          throw new Error(errData.message || "Unable to download resume.");
+        }
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = blobUrl;
+        link.download = resume.fileName || "Resume.pdf";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+      } catch (err) {
+        setResumeError(err.message || "Failed to download resume.");
+      } finally {
+        setDownloadingResume(false);
+      }
     } else if (secondaryBtn.link) {
       navigateLink(secondaryBtn.link);
     }
@@ -160,9 +186,15 @@ export const Hero = ({ profile, skills = [], socialLinks = [], settings }) => {
               </Button>
 
               {showSecondaryBtn && (
-                <AnimatedBorderButton onClick={handleSecondaryAction}>
+                <AnimatedBorderButton
+                  type="button"
+                  disabled={downloadingResume}
+                  onClick={handleSecondaryAction}
+                >
                   <Download className="w-5 h-5" />
-                  {secondaryBtn.text || "Download CV"}
+                  {downloadingResume
+                    ? "Downloading..."
+                    : secondaryBtn.text || "Download CV"}
                 </AnimatedBorderButton>
               )}
 
@@ -178,6 +210,10 @@ export const Hero = ({ profile, skills = [], socialLinks = [], settings }) => {
                 </button>
               )}
             </div>
+
+            {resumeError && (
+              <p className="text-xs text-red-400">{resumeError}</p>
+            )}
 
             {/* Social Links */}
             {heroSocials.length > 0 && (

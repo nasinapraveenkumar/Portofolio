@@ -221,7 +221,22 @@ describe("Portfolio Backend Security, Auth, Public APIs, and Admin CRUD", () => 
       const downloadRes = await request(app).get("/api/public/resume/download");
       assert.equal(downloadRes.status, 200);
 
-    const delResumeRes = await agent.delete("/api/admin/uploads/resume");
+      // Simulate ephemeral disk wipe (Render restart) and verify MongoDB fallback
+      const { UPLOADS_ROOT } = await import("../src/utils/fileHelper.js");
+      const diskPath = path.resolve(
+        UPLOADS_ROOT,
+        uploadRes.body.data.fileUrl.replace(/^\/uploads\//, "")
+      );
+      if (fs.existsSync(diskPath)) fs.unlinkSync(diskPath);
+
+      const fallbackDownloadRes = await request(app).get("/api/public/resume/download");
+      assert.equal(fallbackDownloadRes.status, 200);
+      assert.ok(fallbackDownloadRes.headers["content-disposition"]?.includes("attachment"));
+
+      const fallbackPreviewRes = await request(app).get(uploadRes.body.data.fileUrl);
+      assert.equal(fallbackPreviewRes.status, 200);
+
+      const delResumeRes = await agent.delete("/api/admin/uploads/resume");
     assert.equal(delResumeRes.status, 200);
     } finally {
       if (fs.existsSync(dummyPdfPath)) fs.unlinkSync(dummyPdfPath);

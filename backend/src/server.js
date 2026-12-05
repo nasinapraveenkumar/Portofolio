@@ -12,6 +12,8 @@ import morgan from "morgan";
 import { connectDatabase } from "./config/database.js";
 import { ensureSeeded } from "./scripts/seedData.js";
 import { UPLOADS_ROOT } from "./utils/fileHelper.js";
+import { UploadedAsset } from "./models/UploadedAsset.js";
+import { Profile } from "./models/Profile.js";
 import { sanitizeRequestMiddleware } from "./middleware/sanitizeMiddleware.js";
 import { apiRateLimiter } from "./middleware/rateLimiter.js";
 import { notFoundHandler, errorHandler } from "./middleware/errorHandler.js";
@@ -87,7 +89,37 @@ export const createApp = () => {
       setHeaders: (res) => {
         res.setHeader("X-Content-Type-Options", "nosniff");
       },
-    })
+    }),
+    async (req, res, next) => {
+      try {
+        const assetUrl = `/uploads${req.path}`;
+        let asset = await UploadedAsset.findOne({ url: assetUrl }).lean();
+        if (!asset) {
+          const profile = await Profile.findOne({
+            singletonKey: "main",
+            "resume.fileUrl": assetUrl,
+          })
+            .select("+resume.fileData")
+            .lean();
+          if (profile?.resume?.fileData) {
+            asset = {
+              mimeType: profile.resume.mimeType || "application/pdf",
+              data: profile.resume.fileData,
+            };
+          }
+        }
+        if (!asset || !asset.data) return next();
+        const rawBuf = Buffer.isBuffer(asset.data)
+          ? asset.data
+          : Buffer.from(asset.data.buffer || asset.data);
+        res.setHeader("Content-Type", asset.mimeType || "application/octet-stream");
+        res.setHeader("X-Content-Type-Options", "nosniff");
+        res.setHeader("Content-Length", rawBuf.length);
+        return res.send(rawBuf);
+      } catch (err) {
+        return next(err);
+      }
+    }
   );
 
   // Health check

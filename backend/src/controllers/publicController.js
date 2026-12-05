@@ -16,6 +16,7 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { AppError } from "../utils/AppError.js";
 import { sanitizePlainText } from "../utils/sanitize.js";
 import { UPLOADS_ROOT } from "../utils/fileHelper.js";
+import { UploadedAsset } from "../models/UploadedAsset.js";
 import { logActivity } from "../utils/activityLogger.js";
 
 const getStatusFilter = (req) => {
@@ -178,16 +179,39 @@ export const submitContactMessage = asyncHandler(async (req, res) => {
 });
 
 export const downloadResume = asyncHandler(async (req, res) => {
-  const profile = await Profile.findOne({ singletonKey: "main" }).lean();
+  const profile = await Profile.findOne({ singletonKey: "main" })
+    .select("+resume.fileData")
+    .lean();
+
   if (!profile?.resume?.fileUrl || !profile?.resume?.downloadEnabled) {
     throw new AppError("Resume is not currently available for download", 404);
   }
 
+  const downloadName = (profile.resume.fileName || "Resume.pdf").replace(/"/g, "");
   const relativePath = profile.resume.fileUrl.replace(/^\/uploads\//, "");
   const resolved = path.resolve(UPLOADS_ROOT, relativePath);
-  if (!resolved.startsWith(UPLOADS_ROOT + path.sep) || !fs.existsSync(resolved)) {
-    throw new AppError("Resume file could not be found on server", 404);
+
+  if (resolved.startsWith(UPLOADS_ROOT + path.sep) && fs.existsSync(resolved)) {
+    return res.download(resolved, downloadName);
   }
 
-  res.download(resolved, profile.resume.fileName || "Resume.pdf");
+  // Fallback to MongoDB binary buffer when ephemeral disk is cleared (e.g. Render free tier)
+  let buffer = profile.resume.fileData;
+  if (!buffer) {
+    const asset = await UploadedAsset.findOne({ url: profile.resume.fileUrl }).lean();
+    buffer = asset?.data;
+  }
+
+  if (!buffer) {
+    throw new AppError(
+      "Resume file is missing from server storage. Please re-upload your PDF in the Admin Dashboard.",
+      404
+    );
+  }
+
+  const rawBuf = Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer.buffer || buffer);
+  res.setHeader("Content-Type", profile.resume.mimeType || "application/pdf");
+  res.setHeader("Content-Disposition", `attachment; filename="${downloadName}"`);
+  res.setHeader("Content-Length", rawBuf.length);
+  return res.send(rawBuf);
 });

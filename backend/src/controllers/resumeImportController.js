@@ -10,7 +10,7 @@ import { SocialLink } from "../models/SocialLink.js";
 import { AppError } from "../utils/AppError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { sanitizePlainText, sanitizeRichHtml } from "../utils/sanitize.js";
-import { deleteUploadedFile } from "../utils/fileHelper.js";
+import { deleteUploadedFile, persistUploadedAsset } from "../utils/fileHelper.js";
 import { logActivity } from "../utils/activityLogger.js";
 import { RESOURCE_CONFIGS } from "../services/resourceConfig.js";
 import { extractTextFromBuffer, parseResumeText } from "../services/resumeParserService.js";
@@ -28,8 +28,16 @@ export const parseUploadedResume = asyncHandler(async (req, res) => {
     );
 
     if (req.file.mimetype === "application/pdf") {
+      const pdfUrl = `/uploads/documents/${req.file.filename}`;
+      await persistUploadedAsset({
+        url: pdfUrl,
+        filePath: req.file.path,
+        fileName: req.file.originalname,
+        mimeType: req.file.mimetype,
+        size: req.file.size,
+      });
       uploadedFileMeta = {
-        fileUrl: `/uploads/documents/${req.file.filename}`,
+        fileUrl: pdfUrl,
         fileName: req.file.originalname,
         fileSize: req.file.size,
         mimeType: req.file.mimetype,

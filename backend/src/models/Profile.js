@@ -97,6 +97,7 @@ const profileSchema = new mongoose.Schema(
       fileName: { type: String, default: "" },
       fileSize: { type: Number, default: 0 },
       mimeType: { type: String, default: "" },
+      fileData: { type: Buffer, select: false },
       lastUpdatedAt: { type: Date },
       downloadEnabled: { type: Boolean, default: true },
     },

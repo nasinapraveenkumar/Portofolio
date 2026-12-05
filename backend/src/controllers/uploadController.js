@@ -1,7 +1,7 @@
 import { Profile } from "../models/Profile.js";
 import { AppError } from "../utils/AppError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
-import { deleteUploadedFile } from "../utils/fileHelper.js";
+import { deleteUploadedFile, persistUploadedAsset } from "../utils/fileHelper.js";
 import { logActivity } from "../utils/activityLogger.js";
 
 export const handleSingleImageUpload = asyncHandler(async (req, res) => {
@@ -10,6 +10,13 @@ export const handleSingleImageUpload = asyncHandler(async (req, res) => {
   }
 
   const fileUrl = `/uploads/images/${req.file.filename}`;
+  await persistUploadedAsset({
+    url: fileUrl,
+    filePath: req.file.path,
+    fileName: req.file.originalname,
+    mimeType: req.file.mimetype,
+    size: req.file.size,
+  });
 
   if (req.body.replaceUrl) {
     await deleteUploadedFile(req.body.replaceUrl);
@@ -39,12 +46,24 @@ export const handleMultipleImagesUpload = asyncHandler(async (req, res) => {
     throw new AppError("No image files provided", 400);
   }
 
-  const uploaded = req.files.map((file) => ({
-    url: `/uploads/images/${file.filename}`,
-    fileName: file.originalname,
-    size: file.size,
-    mimeType: file.mimetype,
-  }));
+  const uploaded = await Promise.all(
+    req.files.map(async (file) => {
+      const url = `/uploads/images/${file.filename}`;
+      await persistUploadedAsset({
+        url,
+        filePath: file.path,
+        fileName: file.originalname,
+        mimeType: file.mimetype,
+        size: file.size,
+      });
+      return {
+        url,
+        fileName: file.originalname,
+        size: file.size,
+        mimeType: file.mimetype,
+      };
+    })
+  );
 
   await logActivity({
     action: "upload",
@@ -67,6 +86,14 @@ export const handleDocumentUpload = asyncHandler(async (req, res) => {
 
   const fileUrl = `/uploads/documents/${req.file.filename}`;
   const fileType = req.file.mimetype === "application/pdf" ? "pdf" : "image";
+
+  await persistUploadedAsset({
+    url: fileUrl,
+    filePath: req.file.path,
+    fileName: req.file.originalname,
+    mimeType: req.file.mimetype,
+    size: req.file.size,
+  });
 
   if (req.body.replaceUrl) {
     await deleteUploadedFile(req.body.replaceUrl);
@@ -107,11 +134,20 @@ export const handleResumeUpload = asyncHandler(async (req, res) => {
   }
 
   const fileUrl = `/uploads/documents/${req.file.filename}`;
+  const fileBuffer = await persistUploadedAsset({
+    url: fileUrl,
+    filePath: req.file.path,
+    fileName: req.file.originalname,
+    mimeType: req.file.mimetype,
+    size: req.file.size,
+  });
+
   profile.resume = {
     fileUrl,
     fileName: req.file.originalname,
     fileSize: req.file.size,
     mimeType: req.file.mimetype,
+    ...(fileBuffer ? { fileData: fileBuffer } : {}),
     lastUpdatedAt: new Date(),
     downloadEnabled: profile.resume?.downloadEnabled ?? true,
   };
@@ -124,10 +160,13 @@ export const handleResumeUpload = asyncHandler(async (req, res) => {
     adminId: req.admin._id,
   });
 
+  const safeResume = profile.resume.toObject();
+  delete safeResume.fileData;
+
   res.status(201).json({
     success: true,
     message: "Resume uploaded successfully",
-    data: profile.resume,
+    data: safeResume,
   });
 });
 
@@ -143,6 +182,7 @@ export const deleteResume = asyncHandler(async (req, res) => {
     fileName: "",
     fileSize: 0,
     mimeType: "",
+    fileData: undefined,
     lastUpdatedAt: null,
     downloadEnabled: false,
   };
