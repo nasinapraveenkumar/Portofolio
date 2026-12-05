@@ -16,7 +16,7 @@ export const RichTextEditor = ({
   value = "",
   onChange,
   placeholder = "Write description...",
-  minHeight = "140px",
+  minHeight = "130px",
 }) => {
   const editorRef = useRef(null);
   const lastHtmlRef = useRef(value);
@@ -68,8 +68,8 @@ export const RichTextEditor = ({
   ];
 
   return (
-    <div className="rounded-xl border border-border bg-surface overflow-hidden focus-within:border-primary transition-colors">
-      <div className="flex flex-wrap items-center gap-1 px-2.5 py-2 border-b border-border bg-card/70">
+    <div className="rounded-md border border-[var(--adm-border)] bg-[var(--adm-bg)] overflow-hidden focus-within:border-[var(--adm-accent)] transition-colors">
+      <div className="flex flex-wrap items-center gap-0.5 px-2 py-1.5 border-b border-[var(--adm-border)] bg-[var(--adm-surface)]">
         {toolbarButtons.map((btn, i) => (
           <button
             key={i}
@@ -79,9 +79,9 @@ export const RichTextEditor = ({
               e.preventDefault();
               btn.action();
             }}
-            className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
+            className="p-1.5 rounded text-[var(--adm-text-muted)] hover:text-[var(--adm-text)] hover:bg-[var(--adm-surface-hover)] transition-colors"
           >
-            <btn.icon className="w-4 h-4" />
+            <btn.icon className="w-3.5 h-3.5" />
           </button>
         ))}
       </div>
@@ -91,7 +91,7 @@ export const RichTextEditor = ({
         onInput={emitChange}
         data-placeholder={placeholder}
         style={{ minHeight }}
-        className="p-3.5 text-sm outline-none rich-text-content empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground/50"
+        className="p-3 text-sm outline-none rich-text-content empty:before:content-[attr(data-placeholder)] empty:before:text-[var(--adm-text-subtle)]"
       />
     </div>
   );

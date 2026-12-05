@@ -27,7 +27,7 @@ export const TagInput = ({
 
   return (
     <div className="space-y-2">
-      {label && <label className="block text-sm font-medium">{label}</label>}
+      {label && <label className="admin-label mb-0">{label}</label>}
       <div className="flex gap-2">
         <input
           type="text"
@@ -35,29 +35,29 @@ export const TagInput = ({
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
-          className="flex-1 px-3.5 py-2.5 bg-surface rounded-xl border border-border text-sm focus:border-primary outline-none"
+          className="admin-input flex-1"
         />
         <button
           type="button"
           onClick={addTag}
-          className="px-3.5 py-2 rounded-xl bg-primary/15 text-primary hover:bg-primary/25 text-sm font-medium inline-flex items-center gap-1"
+          className="admin-btn-secondary px-3"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-3.5 h-3.5" />
           Add
         </button>
       </div>
       {values && values.length > 0 && (
-        <div className="flex flex-wrap gap-2 pt-1">
+        <div className="flex flex-wrap gap-1.5 pt-0.5">
           {values.map((tag, idx) => (
             <span
               key={`${tag}-${idx}`}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface border border-border text-xs"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[var(--adm-surface)] border border-[var(--adm-border)] text-xs text-[var(--adm-text)]"
             >
               {tag}
               <button
                 type="button"
                 onClick={() => onChange?.(values.filter((_, i) => i !== idx))}
-                className="text-muted-foreground hover:text-red-400"
+                className="text-[var(--adm-text-muted)] hover:text-red-400"
               >
                 <X className="w-3 h-3" />
               </button>

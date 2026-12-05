@@ -3,6 +3,7 @@ import { Archive, Mail, MailOpen, Search, Trash2, User } from "lucide-react";
 import { adminApi } from "@/services/api";
 import { useToast } from "../components/ToastContext";
 import { ConfirmDialog } from "../components/ConfirmDialog";
+import { PageHeader } from "../components/SettingsLayout";
 
 export const MessagesManager = () => {
   const toast = useToast();
@@ -75,180 +76,202 @@ export const MessagesManager = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold">
-            Messages Inbox{" "}
-            {unreadCount > 0 && (
-              <span className="ml-2 px-2.5 py-0.5 rounded-full bg-primary/20 text-primary text-xs font-medium">
-                {unreadCount} unread
-              </span>
-            )}
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            Read, search, filter, and manage contact form submissions saved in MongoDB.
-          </p>
-        </div>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="Messages Inbox"
+        description="Review contact form submissions, manage read state, and respond to inquiries."
+        actions={
+          unreadCount > 0 && (
+            <span className="px-2.5 py-1 rounded bg-[var(--adm-accent-soft)] text-[var(--adm-accent)] text-xs font-medium tabular-nums">
+              {unreadCount} unread
+            </span>
+          )
+        }
+      />
 
-      {/* Search & Filter */}
-      <div className="glass rounded-2xl p-4 border border-border flex flex-wrap gap-3">
-        <div className="relative flex-1 min-w-[200px]">
-          <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by sender name, email, subject, or message..."
-            className="w-full pl-9 pr-3 py-2 bg-surface rounded-xl border border-border text-sm outline-none focus:border-primary"
-          />
-        </div>
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-3.5 py-2 bg-surface rounded-xl border border-border text-sm outline-none"
-        >
-          <option value="all">All Messages</option>
-          <option value="unread">Unread</option>
-          <option value="read">Read</option>
-          <option value="archived">Archived</option>
-        </select>
-      </div>
-
-      <div className="grid lg:grid-cols-5 gap-6">
-        {/* Message List */}
-        <div className="lg:col-span-2 space-y-2.5">
-          {loading ? (
-            [...Array(4)].map((_, i) => (
-              <div key={i} className="glass rounded-2xl p-4 h-20 animate-pulse" />
-            ))
-          ) : messages.length === 0 ? (
-            <div className="glass rounded-2xl p-8 text-center text-sm text-muted-foreground border border-dashed border-border">
-              No messages found.
+      {/* Split Mail Client Container */}
+      <div className="admin-panel overflow-hidden grid lg:grid-cols-[340px_1fr] min-h-[540px]">
+        {/* Left Pane: Filters + List */}
+        <div className="border-b lg:border-b-0 lg:border-r border-[var(--adm-border)] flex flex-col">
+          <div className="p-3 border-b border-[var(--adm-border)] bg-[var(--adm-surface)] space-y-2.5">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-[var(--adm-text-subtle)] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search sender, email, subject…"
+                className="admin-input pl-8 py-1.5 text-xs"
+              />
             </div>
-          ) : (
-            messages.map((msg) => (
-              <button
-                key={msg._id}
-                type="button"
-                onClick={() => openMessage(msg)}
-                className={`w-full text-left glass rounded-2xl p-4 border transition-all ${
-                  selected?._id === msg._id
-                    ? "border-primary bg-primary/5"
-                    : msg.status === "unread"
-                    ? "border-primary/40"
-                    : "border-border hover:border-primary/30"
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    {msg.status === "unread" && (
-                      <span className="w-2 h-2 rounded-full bg-primary flex-shrink-0" />
-                    )}
-                    <span className="font-semibold text-sm truncate">{msg.name}</span>
-                  </div>
-                  <span className="text-[11px] text-muted-foreground flex-shrink-0">
-                    {new Date(msg.createdAt).toLocaleDateString()}
-                  </span>
-                </div>
-                <p className="text-xs text-primary truncate mt-0.5">{msg.email}</p>
-                <p className="text-xs text-muted-foreground truncate mt-1">
-                  {msg.subject ? `${msg.subject}: ` : ""}
-                  {msg.message}
-                </p>
-              </button>
-            ))
-          )}
+
+            <div className="grid grid-cols-4 gap-1 rounded-md border border-[var(--adm-border)] bg-[var(--adm-bg)] p-0.5">
+              {["all", "unread", "read", "archived"].map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => setStatusFilter(st)}
+                  className={`py-1 rounded text-[11px] capitalize transition-colors ${
+                    statusFilter === st
+                      ? "bg-[var(--adm-surface-hover)] text-[var(--adm-text)] font-medium"
+                      : "text-[var(--adm-text-muted)] hover:text-[var(--adm-text)]"
+                  }`}
+                >
+                  {st}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex-1 overflow-y-auto admin-scroll divide-y divide-[var(--adm-border)] max-h-[460px] lg:max-h-[520px]">
+            {loading ? (
+              <div className="p-4 space-y-3">
+                {[...Array(4)].map((_, i) => (
+                  <div key={i} className="h-14 bg-[var(--adm-surface)] rounded animate-pulse" />
+                ))}
+              </div>
+            ) : messages.length === 0 ? (
+              <div className="p-8 text-center text-xs text-[var(--adm-text-muted)]">
+                No messages match your filter.
+              </div>
+            ) : (
+              messages.map((msg) => {
+                const isActive = selected?._id === msg._id;
+                return (
+                  <button
+                    key={msg._id}
+                    type="button"
+                    onClick={() => openMessage(msg)}
+                    className={`w-full text-left px-4 py-3 transition-colors ${
+                      isActive
+                        ? "bg-[var(--adm-surface-hover)] border-l-2 border-[var(--adm-accent)]"
+                        : "hover:bg-[var(--adm-surface)]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        {msg.status === "unread" && (
+                          <span className="w-2 h-2 rounded-full bg-[var(--adm-accent)] flex-shrink-0" />
+                        )}
+                        <span
+                          className={`text-xs truncate ${
+                            msg.status === "unread"
+                              ? "font-semibold text-[var(--adm-text)]"
+                              : "font-medium text-[var(--adm-text)]"
+                          }`}
+                        >
+                          {msg.name}
+                        </span>
+                      </div>
+                      <span className="text-[11px] tabular-nums text-[var(--adm-text-subtle)] flex-shrink-0">
+                        {new Date(msg.createdAt).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-[var(--adm-accent)] truncate mt-0.5">
+                      {msg.email}
+                    </div>
+                    <div className="text-xs text-[var(--adm-text-muted)] truncate mt-1">
+                      {msg.subject ? `${msg.subject} — ` : ""}
+                      {msg.message}
+                    </div>
+                  </button>
+                );
+              })
+            )}
+          </div>
         </div>
 
-        {/* Message Detail */}
-        <div className="lg:col-span-3">
+        {/* Right Pane: Reader */}
+        <div className="flex flex-col">
           {selected ? (
-            <div className="glass rounded-2xl p-6 border border-border space-y-5">
-              <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-border">
+            <>
+              <div className="px-6 py-4 border-b border-[var(--adm-border)] bg-[var(--adm-surface)]/50 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-full bg-primary/15 flex items-center justify-center">
-                    <User className="w-5 h-5 text-primary" />
+                  <div className="w-9 h-9 rounded-full bg-[var(--adm-surface)] border border-[var(--adm-border)] flex items-center justify-center">
+                    <User className="w-4 h-4 text-[var(--adm-accent)]" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-lg">{selected.name}</h3>
+                    <h3 className="text-sm font-semibold text-[var(--adm-text)]">
+                      {selected.name}
+                    </h3>
                     <a
                       href={`mailto:${selected.email}`}
-                      className="text-xs text-primary hover:underline"
+                      className="text-xs text-[var(--adm-accent)] hover:underline"
                     >
                       {selected.email}
                     </a>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
                   {selected.status !== "read" ? (
                     <button
                       type="button"
                       onClick={() => changeStatus(selected, "read")}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl glass text-xs hover:text-primary"
+                      className="admin-btn-secondary text-xs py-1.5 px-2.5"
                     >
-                      <MailOpen className="w-3.5 h-3.5" /> Mark Read
+                      <MailOpen className="w-3.5 h-3.5" /> Mark read
                     </button>
                   ) : (
                     <button
                       type="button"
                       onClick={() => changeStatus(selected, "unread")}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl glass text-xs hover:text-primary"
+                      className="admin-btn-secondary text-xs py-1.5 px-2.5"
                     >
-                      <Mail className="w-3.5 h-3.5" /> Mark Unread
+                      <Mail className="w-3.5 h-3.5" /> Mark unread
                     </button>
                   )}
-
                   <button
                     type="button"
                     onClick={() => changeStatus(selected, "archived")}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl glass text-xs hover:text-amber-300"
+                    className="admin-btn-secondary text-xs py-1.5 px-2.5"
                   >
                     <Archive className="w-3.5 h-3.5" /> Archive
                   </button>
-
                   <button
                     type="button"
                     onClick={() => setDeleteTarget(selected)}
-                    className="p-2 rounded-xl bg-red-500/10 text-red-400 hover:bg-red-500/20"
+                    className="admin-btn-danger text-xs py-1.5 px-2.5"
                     title="Delete message"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-                  <span>
-                    Subject:{" "}
-                    <strong className="text-foreground">
+              <div className="p-6 flex-1 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--adm-border)] text-xs">
+                  <div>
+                    <span className="text-[var(--adm-text-muted)]">Subject: </span>
+                    <span className="font-medium text-[var(--adm-text)]">
                       {selected.subject || "Portfolio Contact"}
-                    </strong>
+                    </span>
+                  </div>
+                  <span className="text-[var(--adm-text-subtle)] tabular-nums">
+                    {new Date(selected.createdAt).toLocaleString()}
                   </span>
-                  <span>{new Date(selected.createdAt).toLocaleString()}</span>
                 </div>
-                <div className="p-4 rounded-xl bg-surface border border-border text-sm whitespace-pre-wrap leading-relaxed">
+
+                <div className="text-sm text-[var(--adm-text)] whitespace-pre-wrap leading-relaxed">
                   {selected.message}
                 </div>
               </div>
 
-              <div className="flex justify-end">
+              <div className="px-6 py-4 border-t border-[var(--adm-border)] bg-[var(--adm-surface)]/40 flex justify-end">
                 <a
                   href={`mailto:${selected.email}?subject=Re: ${encodeURIComponent(
                     selected.subject || "Portfolio Contact"
                   )}`}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90"
+                  className="admin-btn-primary"
                 >
                   Reply via Email
                 </a>
               </div>
-            </div>
+            </>
           ) : (
-            <div className="glass rounded-2xl p-12 border border-dashed border-border text-center text-sm text-muted-foreground">
-              Select a message from the list to inspect sender details and content.
+            <div className="flex-1 flex flex-col items-center justify-center p-12 text-center text-xs text-[var(--adm-text-muted)]">
+              <Mail className="w-7 h-7 text-[var(--adm-text-subtle)] mb-2" />
+              Select a message from the left list to inspect sender details and content.
             </div>
           )}
         </div>

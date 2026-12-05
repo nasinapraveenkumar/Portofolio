@@ -3,8 +3,6 @@ import {
   ArrowDown,
   ArrowUp,
   Edit2,
-  Eye,
-  EyeOff,
   GripVertical,
   Plus,
   Search,
@@ -21,6 +19,7 @@ import { FileUploader } from "../components/FileUploader";
 import { TagInput } from "../components/TagInput";
 import { ListInput } from "../components/ListInput";
 import { IconPicker } from "../components/IconPicker";
+import { PageHeader } from "../components/SettingsLayout";
 import { RESOURCE_SCHEMAS } from "./resourceSchemas";
 
 export const CollectionManager = ({ resource }) => {
@@ -66,7 +65,6 @@ export const CollectionManager = ({ resource }) => {
     fetchItems();
   }, [resource]);
 
-  // Auto-save modal draft while creating a new item
   useEffect(() => {
     if (modalOpen && !editingItem) {
       localStorage.setItem(draftKey, JSON.stringify(formValues));
@@ -85,7 +83,11 @@ export const CollectionManager = ({ resource }) => {
         if (schema.supportsStatus && statusFilter !== "all" && item.status !== statusFilter) {
           return false;
         }
-        if (schema.filterKey && categoryFilter !== "all" && item[schema.filterKey] !== categoryFilter) {
+        if (
+          schema.filterKey &&
+          categoryFilter !== "all" &&
+          item[schema.filterKey] !== categoryFilter
+        ) {
           return false;
         }
         if (search.trim()) {
@@ -98,7 +100,11 @@ export const CollectionManager = ({ resource }) => {
       })
       .sort((a, b) => {
         if (sortBy === "createdAt") return new Date(b.createdAt) - new Date(a.createdAt);
-        if (sortBy === "name") return (schema.getPrimaryTitle(a) || "").localeCompare(schema.getPrimaryTitle(b) || "");
+        if (sortBy === "name") {
+          return (schema.getPrimaryTitle(a) || "").localeCompare(
+            schema.getPrimaryTitle(b) || ""
+          );
+        }
         return (a.displayOrder ?? 0) - (b.displayOrder ?? 0);
       });
   }, [items, search, statusFilter, categoryFilter, sortBy, schema]);
@@ -144,12 +150,12 @@ export const CollectionManager = ({ resource }) => {
         setItems((prev) =>
           prev.map((i) => (i._id === editingItem._id ? res.data : i))
         );
-        toast.success(`${schema.singular} updated successfully`);
+        toast.success(`${schema.singular} updated`);
       } else {
         const res = await adminApi.createResource(resource, formValues);
         setItems((prev) => [...prev, res.data]);
         localStorage.removeItem(draftKey);
-        toast.success(`${schema.singular} created successfully`);
+        toast.success(`${schema.singular} created`);
       }
       setModalOpen(false);
     } catch (err) {
@@ -190,7 +196,7 @@ export const CollectionManager = ({ resource }) => {
       const orderedIds = newList.map((i) => i._id);
       const res = await adminApi.reorderResource(resource, orderedIds);
       setItems(res.data || newList);
-      toast.success("Display order saved");
+      toast.success("Display order updated");
     } catch (err) {
       toast.error(err.message || "Failed to save order");
       fetchItems();
@@ -234,7 +240,7 @@ export const CollectionManager = ({ resource }) => {
       case "text":
         return (
           <div key={field.name}>
-            <label className="block text-sm font-medium mb-1.5">
+            <label className="admin-label">
               {field.label} {field.required && "*"}
             </label>
             <input
@@ -243,7 +249,7 @@ export const CollectionManager = ({ resource }) => {
               placeholder={field.placeholder || ""}
               value={val || ""}
               onChange={(e) => updateVal(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-surface rounded-xl border border-border text-sm focus:border-primary outline-none"
+              className="admin-input"
             />
           </div>
         );
@@ -252,7 +258,7 @@ export const CollectionManager = ({ resource }) => {
         const listId = `datalist-${resource}-${field.name}`;
         return (
           <div key={field.name}>
-            <label className="block text-sm font-medium mb-1.5">
+            <label className="admin-label">
               {field.label} {field.required && "*"}
             </label>
             <input
@@ -262,7 +268,7 @@ export const CollectionManager = ({ resource }) => {
               value={val || ""}
               onChange={(e) => updateVal(e.target.value)}
               placeholder="Select or type custom value..."
-              className="w-full px-3.5 py-2.5 bg-surface rounded-xl border border-border text-sm focus:border-primary outline-none"
+              className="admin-input"
             />
             <datalist id={listId}>
               {(field.suggestions || []).map((opt) => (
@@ -276,7 +282,7 @@ export const CollectionManager = ({ resource }) => {
       case "textarea":
         return (
           <div key={field.name}>
-            <label className="block text-sm font-medium mb-1.5">
+            <label className="admin-label">
               {field.label} {field.required && "*"}
             </label>
             <textarea
@@ -284,7 +290,7 @@ export const CollectionManager = ({ resource }) => {
               required={field.required}
               value={val || ""}
               onChange={(e) => updateVal(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-surface rounded-xl border border-border text-sm focus:border-primary outline-none resize-none"
+              className="admin-input resize-none"
             />
           </div>
         );
@@ -292,7 +298,7 @@ export const CollectionManager = ({ resource }) => {
       case "richtext":
         return (
           <div key={field.name}>
-            <label className="block text-sm font-medium mb-1.5">
+            <label className="admin-label">
               {field.label} {field.required && "*"}
             </label>
             <RichTextEditor value={val || ""} onChange={updateVal} />
@@ -302,7 +308,7 @@ export const CollectionManager = ({ resource }) => {
       case "select":
         return (
           <div key={field.name}>
-            <label className="block text-sm font-medium mb-1.5">{field.label}</label>
+            <label className="admin-label">{field.label}</label>
             <select
               value={val ?? field.options[0]}
               onChange={(e) =>
@@ -312,7 +318,7 @@ export const CollectionManager = ({ resource }) => {
                     : e.target.value
                 )
               }
-              className="w-full px-3.5 py-2.5 bg-surface rounded-xl border border-border text-sm focus:border-primary outline-none"
+              className="admin-input"
             >
               {field.options.map((opt) => (
                 <option key={opt} value={opt}>
@@ -326,9 +332,11 @@ export const CollectionManager = ({ resource }) => {
       case "range":
         return (
           <div key={field.name}>
-            <div className="flex justify-between text-sm font-medium mb-1.5">
-              <label>{field.label}</label>
-              <span className="text-primary">{val ?? 0}%</span>
+            <div className="flex justify-between items-center mb-1.5">
+              <label className="admin-label mb-0">{field.label}</label>
+              <span className="text-xs font-semibold tabular-nums text-[var(--adm-accent)]">
+                {val ?? 0}%
+              </span>
             </div>
             <input
               type="range"
@@ -336,19 +344,22 @@ export const CollectionManager = ({ resource }) => {
               max={field.max ?? 100}
               value={val ?? 0}
               onChange={(e) => updateVal(Number(e.target.value))}
-              className="w-full accent-[var(--color-primary)]"
+              className="w-full accent-[#C6FF4D]"
             />
           </div>
         );
 
       case "checkbox":
         return (
-          <label key={field.name} className="inline-flex items-center gap-2.5 text-sm py-1 cursor-pointer">
+          <label
+            key={field.name}
+            className="inline-flex items-center gap-2.5 text-xs text-[var(--adm-text)] py-1 cursor-pointer select-none"
+          >
             <input
               type="checkbox"
               checked={Boolean(val)}
               onChange={(e) => updateVal(e.target.checked)}
-              className="w-4 h-4 accent-[var(--color-primary)]"
+              className="w-4 h-4 accent-[#C6FF4D] rounded"
             />
             <span>{field.label}</span>
           </label>
@@ -429,52 +440,54 @@ export const CollectionManager = ({ resource }) => {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold">{schema.title}</h2>
-          <p className="text-xs text-muted-foreground">{schema.subtitle}</p>
-        </div>
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90"
-        >
-          <Plus className="w-4 h-4" /> Add {schema.singular}
-        </button>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title={schema.title}
+        description={schema.subtitle}
+        actions={
+          <button type="button" onClick={openCreateModal} className="admin-btn-primary">
+            <Plus className="w-3.5 h-3.5" /> Add {schema.singular}
+          </button>
+        }
+      />
 
-      {/* Search & Filters */}
-      <div className="glass rounded-2xl p-4 border border-border flex flex-wrap items-center gap-3">
-        <div className="relative flex-1 min-w-[200px]">
-          <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
+      {/* Filter Toolbar */}
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="relative flex-1 min-w-[210px]">
+          <Search className="w-3.5 h-3.5 text-[var(--adm-text-subtle)] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder={`Search ${schema.title.toLowerCase()}...`}
-            className="w-full pl-9 pr-3 py-2 bg-surface rounded-xl border border-border text-sm outline-none focus:border-primary"
+            placeholder={`Filter ${schema.title.toLowerCase()}…`}
+            className="admin-input pl-8 py-1.5 text-xs"
           />
         </div>
 
         {schema.supportsStatus && (
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 bg-surface rounded-xl border border-border text-sm outline-none"
-          >
-            <option value="all">All Status</option>
-            <option value="published">Published</option>
-            <option value="draft">Draft</option>
-          </select>
+          <div className="inline-flex rounded-md border border-[var(--adm-border)] bg-[var(--adm-panel)] p-0.5">
+            {["all", "published", "draft"].map((st) => (
+              <button
+                key={st}
+                type="button"
+                onClick={() => setStatusFilter(st)}
+                className={`px-2.5 py-1 rounded text-xs capitalize transition-colors ${
+                  statusFilter === st
+                    ? "bg-[var(--adm-surface-hover)] text-[var(--adm-text)] font-medium"
+                    : "text-[var(--adm-text-muted)] hover:text-[var(--adm-text)]"
+                }`}
+              >
+                {st}
+              </button>
+            ))}
+          </div>
         )}
 
         {schema.filterKey && filterOptions.length > 1 && (
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="px-3 py-2 bg-surface rounded-xl border border-border text-sm outline-none"
+            className="admin-input w-auto py-1.5 text-xs"
           >
             {filterOptions.map((opt) => (
               <option key={opt} value={opt}>
@@ -487,168 +500,189 @@ export const CollectionManager = ({ resource }) => {
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value)}
-          className="px-3 py-2 bg-surface rounded-xl border border-border text-sm outline-none"
+          className="admin-input w-auto py-1.5 text-xs"
         >
-          <option value="displayOrder">Custom Order (Drag &amp; Drop)</option>
-          <option value="createdAt">Newest First</option>
+          <option value="displayOrder">Custom order</option>
+          <option value="createdAt">Newest first</option>
           <option value="name">Alphabetical</option>
         </select>
       </div>
 
-      {/* Items List */}
+      {/* Data Table */}
       {loading ? (
-        <div className="space-y-3">
+        <div className="admin-panel p-6 space-y-3">
           {[...Array(4)].map((_, i) => (
-            <div key={i} className="glass rounded-2xl p-5 h-20 animate-pulse" />
+            <div key={i} className="h-10 bg-[var(--adm-surface)] rounded animate-pulse" />
           ))}
         </div>
       ) : displayedItems.length === 0 ? (
-        <div className="glass rounded-2xl p-12 border border-dashed border-border text-center space-y-3">
-          <p className="text-muted-foreground text-sm">
-            No {schema.singular.toLowerCase()} entries found.
+        <div className="admin-panel p-12 text-center space-y-3">
+          <p className="text-sm font-medium text-[var(--adm-text)]">
+            No {schema.singular.toLowerCase()} entries found
+          </p>
+          <p className="text-xs text-[var(--adm-text-muted)]">
+            Create a new entry or adjust your search and filter settings.
           </p>
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary/15 text-primary text-xs font-medium"
+            className="admin-btn-secondary mt-1"
           >
-            <Plus className="w-4 h-4" /> Create your first {schema.singular}
+            <Plus className="w-3.5 h-3.5" /> Add {schema.singular}
           </button>
         </div>
       ) : (
-        <div className="space-y-2.5">
-          {canReorder && (
-            <p className="text-[11px] text-muted-foreground px-1">
-              Tip: Drag rows or use arrows to reorder how items appear on your live portfolio.
-            </p>
-          )}
-          {displayedItems.map((item, idx) => {
-            const thumb = schema.getThumbnail?.(item);
-            return (
-              <div
-                key={item._id}
-                draggable={canReorder}
-                onDragStart={() => setDragIdx(idx)}
-                onDragOver={(e) => {
-                  if (canReorder) e.preventDefault();
-                }}
-                onDrop={() => canReorder && handleDrop(idx)}
-                className={`glass rounded-2xl p-4 border transition-all flex flex-wrap items-center justify-between gap-4 ${
-                  dragIdx === idx
-                    ? "border-primary opacity-60"
-                    : "border-border hover:border-primary/40"
-                }`}
-              >
-                <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                  {canReorder && (
-                    <span
-                      className="cursor-grab text-muted-foreground hover:text-foreground"
-                      title="Drag to reorder"
+        <div className="admin-panel overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-[var(--adm-border)] bg-[var(--adm-surface)] text-[11px] font-medium uppercase tracking-wider text-[var(--adm-text-muted)]">
+                  {canReorder && <th className="w-10 py-2.5 pl-3 pr-1">#</th>}
+                  <th className="py-2.5 px-4">{schema.singular}</th>
+                  <th className="py-2.5 px-4 hidden md:table-cell">Details</th>
+                  {schema.supportsStatus && <th className="py-2.5 px-4 w-32">Status</th>}
+                  <th className="py-2.5 px-4 text-right w-40">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--adm-border)] text-sm">
+                {displayedItems.map((item, idx) => {
+                  const thumb = schema.getThumbnail?.(item);
+                  return (
+                    <tr
+                      key={item._id}
+                      draggable={canReorder}
+                      onDragStart={() => setDragIdx(idx)}
+                      onDragOver={(e) => {
+                        if (canReorder) e.preventDefault();
+                      }}
+                      onDrop={() => canReorder && handleDrop(idx)}
+                      className={`group transition-colors hover:bg-[var(--adm-surface)]/65 ${
+                        dragIdx === idx ? "opacity-50" : ""
+                      }`}
                     >
-                      <GripVertical className="w-4 h-4" />
-                    </span>
-                  )}
+                      {canReorder && (
+                        <td className="py-3 pl-3 pr-1 text-[var(--adm-text-subtle)]">
+                          <span className="cursor-grab inline-flex" title="Drag to reorder">
+                            <GripVertical className="w-4 h-4" />
+                          </span>
+                        </td>
+                      )}
 
-                  {thumb && (
-                    <img
-                      src={resolveAssetUrl(thumb)}
-                      alt=""
-                      className="w-12 h-12 rounded-xl object-cover border border-border flex-shrink-0"
-                    />
-                  )}
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-3 min-w-0">
+                          {thumb && (
+                            <img
+                              src={resolveAssetUrl(thumb)}
+                              alt=""
+                              className="w-9 h-9 rounded object-cover border border-[var(--adm-border)] flex-shrink-0"
+                            />
+                          )}
+                          <div className="min-w-0">
+                            <div className="font-medium text-sm text-[var(--adm-text)] truncate">
+                              {schema.getPrimaryTitle(item)}
+                            </div>
+                            <div className="text-xs text-[var(--adm-text-muted)] truncate md:hidden">
+                              {schema.getSecondaryText(item)}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
 
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h4 className="font-semibold text-sm truncate">
-                        {schema.getPrimaryTitle(item)}
-                      </h4>
+                      <td className="py-3 px-4 text-xs text-[var(--adm-text-muted)] hidden md:table-cell">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="truncate max-w-md">
+                            {schema.getSecondaryText(item)}
+                          </span>
+                          {item.isVisible === false && (
+                            <span className="px-1.5 py-0.5 rounded bg-[var(--adm-surface)] border border-[var(--adm-border)] text-[10px]">
+                              Hidden
+                            </span>
+                          )}
+                        </div>
+                      </td>
+
                       {schema.supportsStatus && (
-                        <span
-                          className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${
-                            item.status === "published"
-                              ? "bg-emerald-500/15 text-emerald-400"
-                              : "bg-amber-500/15 text-amber-400"
-                          }`}
-                        >
-                          {item.status}
-                        </span>
+                        <td className="py-3 px-4">
+                          <button
+                            type="button"
+                            onClick={() => handleToggleStatus(item)}
+                            className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-medium border transition-colors ${
+                              item.status === "published"
+                                ? "bg-[var(--adm-success-soft)] border-emerald-500/25 text-emerald-300 hover:bg-emerald-500/20"
+                                : "bg-[var(--adm-warning-soft)] border-amber-500/25 text-amber-300 hover:bg-amber-500/20"
+                            }`}
+                            title="Click to toggle publish status"
+                          >
+                            <span
+                              className={`w-1.5 h-1.5 rounded-full ${
+                                item.status === "published"
+                                  ? "bg-emerald-400"
+                                  : "bg-amber-400"
+                              }`}
+                            />
+                            {item.status === "published" ? "Published" : "Draft"}
+                          </button>
+                        </td>
                       )}
-                      {item.isVisible === false && (
-                        <span className="px-2 py-0.5 rounded-full text-[11px] bg-surface text-muted-foreground">
-                          Hidden
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-muted-foreground truncate mt-0.5">
-                      {schema.getSecondaryText(item)}
-                    </p>
-                  </div>
-                </div>
 
-                <div className="flex items-center gap-1.5">
-                  {canReorder && (
-                    <>
-                      <button
-                        type="button"
-                        disabled={idx === 0}
-                        onClick={() => moveItem(idx, -1)}
-                        className="p-2 rounded-xl hover:bg-surface text-muted-foreground disabled:opacity-30"
-                        title="Move up"
-                      >
-                        <ArrowUp className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        disabled={idx === displayedItems.length - 1}
-                        onClick={() => moveItem(idx, 1)}
-                        className="p-2 rounded-xl hover:bg-surface text-muted-foreground disabled:opacity-30"
-                        title="Move down"
-                      >
-                        <ArrowDown className="w-4 h-4" />
-                      </button>
-                    </>
-                  )}
-
-                  {schema.supportsStatus && (
-                    <button
-                      type="button"
-                      onClick={() => handleToggleStatus(item)}
-                      className="p-2 rounded-xl hover:bg-surface text-muted-foreground hover:text-primary"
-                      title={
-                        item.status === "published"
-                          ? "Switch to Draft"
-                          : "Publish Live"
-                      }
-                    >
-                      {item.status === "published" ? (
-                        <Eye className="w-4 h-4 text-emerald-400" />
-                      ) : (
-                        <EyeOff className="w-4 h-4 text-amber-400" />
-                      )}
-                    </button>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => openEditModal(item)}
-                    className="p-2 rounded-xl hover:bg-surface text-muted-foreground hover:text-primary"
-                    title="Edit"
-                  >
-                    <Edit2 className="w-4 h-4" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setDeleteTarget(item)}
-                    className="p-2 rounded-xl hover:bg-red-500/10 text-muted-foreground hover:text-red-400"
-                    title="Delete"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            );
-          })}
+                      <td className="py-3 px-4">
+                        <div className="flex items-center justify-end gap-1">
+                          {canReorder && (
+                            <>
+                              <button
+                                type="button"
+                                disabled={idx === 0}
+                                onClick={() => moveItem(idx, -1)}
+                                className="p-1.5 rounded text-[var(--adm-text-muted)] hover:text-[var(--adm-text)] hover:bg-[var(--adm-surface-hover)] disabled:opacity-25"
+                                title="Move up"
+                              >
+                                <ArrowUp className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                disabled={idx === displayedItems.length - 1}
+                                onClick={() => moveItem(idx, 1)}
+                                className="p-1.5 rounded text-[var(--adm-text-muted)] hover:text-[var(--adm-text)] hover:bg-[var(--adm-surface-hover)] disabled:opacity-25"
+                                title="Move down"
+                              >
+                                <ArrowDown className="w-3.5 h-3.5" />
+                              </button>
+                            </>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(item)}
+                            className="p-1.5 rounded text-[var(--adm-text-muted)] hover:text-[var(--adm-text)] hover:bg-[var(--adm-surface-hover)]"
+                            title="Edit"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget(item)}
+                            className="p-1.5 rounded text-[var(--adm-text-muted)] hover:text-red-400 hover:bg-[var(--adm-danger-soft)]"
+                            title="Delete"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <div className="px-4 py-2.5 border-t border-[var(--adm-border)] bg-[var(--adm-surface)]/50 flex items-center justify-between text-[11px] text-[var(--adm-text-muted)]">
+            <span>
+              Showing {displayedItems.length} of {items.length} entries
+            </span>
+            {canReorder && (
+              <span className="hidden sm:inline">
+                Drag rows or use arrows to change display order
+              </span>
+            )}
+          </div>
         </div>
       )}
 
@@ -656,17 +690,17 @@ export const CollectionManager = ({ resource }) => {
       <AdminModal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editingItem ? `Edit ${schema.singular}` : `Add ${schema.singular}`}
+        title={editingItem ? `Edit ${schema.singular}` : `New ${schema.singular}`}
         subtitle={
           editingItem
-            ? "Update fields and save changes immediately."
-            : "Form auto-saves draft locally until submitted."
+            ? "Update fields and save changes to MongoDB."
+            : "Unsaved entries auto-save locally until submitted."
         }
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           {schema.fields.map(renderField)}
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
+          <div className="flex items-center justify-end gap-2 pt-4 border-t border-[var(--adm-border)]">
             {!editingItem && (
               <button
                 type="button"
@@ -674,30 +708,29 @@ export const CollectionManager = ({ resource }) => {
                   localStorage.removeItem(draftKey);
                   setFormValues({ ...schema.defaultValues });
                 }}
-                className="px-3.5 py-2 rounded-xl text-xs text-muted-foreground hover:text-foreground mr-auto"
+                className="admin-btn-ghost text-xs mr-auto"
               >
-                Reset Form
+                Reset form
               </button>
             )}
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="px-4 py-2 rounded-xl glass text-sm hover:bg-surface"
+              className="admin-btn-secondary"
             >
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="px-5 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 disabled:opacity-50"
-            >
-              {saving ? "Saving..." : editingItem ? "Save Changes" : `Create ${schema.singular}`}
+            <button type="submit" disabled={saving} className="admin-btn-primary">
+              {saving
+                ? "Saving…"
+                : editingItem
+                ? "Save changes"
+                : `Create ${schema.singular}`}
             </button>
           </div>
         </form>
       </AdminModal>
 
-      {/* Delete Confirmation */}
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         title={`Delete ${schema.singular}?`}

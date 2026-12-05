@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
-import { Button } from "@/components/Button";
-import { ArrowRight, ChevronDown, Download, Eye, Globe, X } from "lucide-react";
-import { AnimatedBorderButton } from "@/components/AnimatedBorderButton";
-import { RichTextContent } from "@/components/RichTextContent";
+import { ArrowUpRight, Download, Eye, Globe, X } from "lucide-react";
 import { getResumeDownloadUrl, resolveAssetUrl } from "@/services/api";
 import { getIconComponent } from "@/utils/iconMap";
 
-export const Hero = ({ profile, skills = [], socialLinks = [], settings }) => {
+export const Hero = ({ profile, skills = [], socialLinks = [] }) => {
   const hero = profile?.hero || {};
   const resume = profile?.resume || {};
-  const backgroundStyle = settings?.appearance?.backgroundStyle || "particles";
+
+  const fullName = (hero.fullName || "Praveen Kumar").trim();
+  const nameWords = fullName.split(/\s+/);
+  const firstLine = nameWords[0] || "PRAVEEN";
+  const secondLine = nameWords.slice(1).join(" ") || "";
 
   const animatedTexts = useMemo(() => {
     if (Array.isArray(hero.animatedTexts) && hero.animatedTexts.length > 0) {
@@ -29,20 +30,10 @@ export const Hero = ({ profile, skills = [], socialLinks = [], settings }) => {
     return () => clearInterval(interval);
   }, [animatedTexts]);
 
-  const particles = useMemo(
-    () =>
-      [...Array(30)].map((_, i) => ({
-        id: i,
-        left: `${(i * 37) % 100}%`,
-        top: `${(i * 53) % 100}%`,
-        duration: 15 + (i % 10) * 2,
-        delay: (i % 5) * 0.9,
-      })),
-    []
-  );
-
   const marqueeSkills = useMemo(() => {
-    const visible = skills.filter((s) => s.isVisible !== false && s.showInMarquee !== false);
+    const visible = skills.filter(
+      (s) => s.isVisible !== false && s.showInMarquee !== false
+    );
     return visible.map((s) => s.name);
   }, [skills]);
 
@@ -50,13 +41,25 @@ export const Hero = ({ profile, skills = [], socialLinks = [], settings }) => {
     (s) => s.isVisible !== false && s.showInHero !== false
   );
 
-  const primaryBtn = hero.primaryButton || { text: "Contact Me", link: "#contact" };
-  const secondaryBtn = hero.secondaryButton || { text: "Download CV", link: "", enabled: true };
+  const primaryBtn = hero.primaryButton || {
+    text: "Contact Me",
+    link: "#contact",
+  };
+  const secondaryBtn = hero.secondaryButton || {
+    text: "Download CV",
+    link: "",
+    enabled: true,
+  };
   const hasResume = Boolean(resume.fileUrl && resume.downloadEnabled !== false);
   const showSecondaryBtn =
     hero.showResumeButton !== false &&
     secondaryBtn.enabled !== false &&
     (hasResume || Boolean(secondaryBtn.link));
+
+  const introPlain = (hero.shortIntroduction || "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 
   const navigateLink = (link) => {
     if (!link) return;
@@ -77,252 +80,195 @@ export const Hero = ({ profile, skills = [], socialLinks = [], settings }) => {
   };
 
   return (
-    <section className="relative min-h-screen flex items-center overflow-hidden">
-      {/* Bg */}
-      <div className="absolute inset-0">
-        {hero.backgroundImage && (
-          <img
-            src={resolveAssetUrl(hero.backgroundImage)}
-            alt="Hero background"
-            className="w-full h-full object-cover opacity-40"
-          />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-b from-background/20 via-background/80 to-background" />
-      </div>
-
-      {/* Animated Background Particles */}
-      {backgroundStyle === "particles" && (
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          {particles.map((p) => (
+    <section className="relative bg-background overflow-hidden">
+      {/* Main Full-Viewport Editorial Canvas */}
+      <div className="relative min-h-screen max-w-7xl mx-auto px-6 sm:px-10 pt-28 pb-10 flex flex-col justify-between">
+        {/* Atmospheric Centered Soft-Focus Portrait Backdrop */}
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
+          <div className="relative w-[340px] sm:w-[460px] md:w-[540px] aspect-[4/5]">
+            <img
+              src={resolveAssetUrl(hero.profileImage || "/profile-photo.png")}
+              alt=""
+              className="w-full h-full object-cover grayscale contrast-125 opacity-35 blur-[2px] scale-105"
+            />
             <div
-              key={p.id}
-              className="absolute w-1.5 h-1.5 rounded-full opacity-60"
+              className="absolute inset-0"
               style={{
-                backgroundColor: "var(--color-primary)",
-                left: p.left,
-                top: p.top,
-                animation: `slow-drift ${p.duration}s ease-in-out infinite`,
-                animationDelay: `${p.delay}s`,
+                background:
+                  "radial-gradient(circle at 50% 45%, transparent 15%, #0B0D0F 72%)",
               }}
             />
-          ))}
+          </div>
         </div>
-      )}
 
-      {backgroundStyle === "grid" && (
-        <div
-          className="absolute inset-0 pointer-events-none opacity-15"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, var(--color-border) 1px, transparent 1px), linear-gradient(to bottom, var(--color-border) 1px, transparent 1px)",
-            backgroundSize: "48px 48px",
-          }}
-        />
-      )}
+        {/* Spacer for balanced vertical rhythm */}
+        <div className="h-6 sm:h-10 relative z-10" />
 
-      {/* Content */}
-      <div className="container mx-auto px-6 pt-32 pb-20 relative z-10">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-          {/* Left Column - Text Content */}
-          <div className="space-y-8">
-            {hero.badgeText && (
-              <div className="animate-fade-in">
-                <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass text-sm text-primary">
-                  <span className="w-2 h-2 bg-primary rounded-full animate-pulse" />
-                  {hero.badgeText}
-                </span>
-              </div>
-            )}
+        {/* Monumental Centerpiece Typography + Intro */}
+        <div className="relative z-10 my-auto py-8 space-y-7 max-w-6xl">
+          <h1 className="font-display font-medium uppercase text-foreground text-[clamp(3.1rem,11.2vw,8.75rem)] leading-[0.88] tracking-[-0.04em] select-none animate-fade-in">
+            <span className="block">{firstLine}</span>
+            {secondLine && <span className="block">{secondLine}</span>}
+          </h1>
 
-            {/* Headline */}
-            <div className="space-y-4">
-              <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold leading-tight animate-fade-in animation-delay-100">
-                {hero.headlinePrefix || "Crafting"}{" "}
-                <span className="text-primary glow-text">
-                  {hero.headlineHighlight || "digital"}
-                </span>
-                <br />
-                {hero.headlineMiddle || "experiences with"}
-                <br />
-                <span className="font-serif italic font-normal text-white transition-all duration-500">
-                  {animatedTexts[phraseIdx] || hero.headlineSerif || "precision."}
-                </span>
-              </h1>
-              <div className="text-lg text-muted-foreground max-w-lg animate-fade-in animation-delay-200">
-                <RichTextContent html={hero.shortIntroduction} />
-              </div>
-            </div>
+          <div className="max-w-xl space-y-5 animate-fade-in animation-delay-100">
+            <p className="font-mono-tech text-[11px] sm:text-xs uppercase tracking-[0.06em] leading-[1.65] text-muted-foreground">
+              {introPlain ||
+                `${hero.headlinePrefix || "Crafting"} ${
+                  hero.headlineHighlight || "digital"
+                } ${hero.headlineMiddle || "experiences with"} ${
+                  animatedTexts[phraseIdx] || "precision."
+                }`}
+            </p>
 
-            {/* CTAs */}
-            <div className="flex flex-wrap items-center gap-4 animate-fade-in animation-delay-300">
-              <Button size="lg" onClick={() => navigateLink(primaryBtn.link || "#contact")}>
-                {primaryBtn.text || "Contact Me"} <ArrowRight className="w-5 h-5" />
-              </Button>
+            {/* Minimal Editorial Actions & Social Row */}
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-1">
+              <button
+                type="button"
+                onClick={() => navigateLink(primaryBtn.link || "#contact")}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-sm bg-primary text-primary-foreground font-mono-tech text-[11px] font-semibold uppercase tracking-[0.08em] hover:brightness-105 transition-all"
+              >
+                {primaryBtn.text || "Contact Me"}
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
 
               {showSecondaryBtn && (
-                <AnimatedBorderButton onClick={handleSecondaryAction}>
-                  <Download className="w-5 h-5" />
+                <button
+                  type="button"
+                  onClick={handleSecondaryAction}
+                  className="inline-flex items-center gap-1.5 font-mono-tech text-[11px] uppercase tracking-[0.08em] text-foreground underline underline-offset-4 decoration-border hover:decoration-primary hover:text-primary transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5" />
                   {secondaryBtn.text || "Download CV"}
-                </AnimatedBorderButton>
+                </button>
               )}
 
               {hasResume && (
                 <button
                   type="button"
                   onClick={() => setShowResumePreview(true)}
-                  className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors px-2 py-2"
-                  title="Preview Resume"
+                  className="inline-flex items-center gap-1.5 font-mono-tech text-[11px] uppercase tracking-[0.08em] text-muted-foreground hover:text-primary transition-colors"
                 >
-                  <Eye className="w-4 h-4" />
-                  Preview CV
+                  <Eye className="w-3.5 h-3.5" />
+                  Preview
                 </button>
               )}
-            </div>
 
-            {/* Social Links */}
-            {heroSocials.length > 0 && (
-              <div className="flex items-center gap-4 animate-fade-in animation-delay-400">
-                <span className="text-sm text-muted-foreground">Follow me: </span>
-                {heroSocials.map((social, idx) => {
-                  const Icon = getIconComponent(social.icon || social.platform, Globe);
-                  return (
-                    <a
-                      key={social._id || idx}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      href={social.url}
-                      aria-label={social.label || social.platform}
-                      className="p-2 rounded-full glass hover:bg-primary/10 hover:text-primary transition-all duration-300"
-                    >
-                      <Icon className="w-5 h-5" />
-                    </a>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          {/* Right Column - Profile Image */}
-          <div className="relative animate-fade-in animation-delay-300">
-            <div className="relative max-w-md mx-auto">
-              <div
-                className="absolute inset-0 
-              rounded-3xl bg-gradient-to-br 
-              from-primary/30 via-transparent 
-              to-primary/10 blur-2xl animate-pulse"
-              />
-              <div className="relative glass rounded-3xl p-2 glow-border">
-                <img
-                  src={resolveAssetUrl(hero.profileImage || "/profile-photo.png")}
-                  alt={hero.fullName || "PRAVEEN KUMAR"}
-                  className="w-full aspect-[4/5] object-cover rounded-2xl"
-                />
-
-                {/* Floating Availability Badge */}
-                {hero.availabilityStatus?.text && (
-                  <div className="absolute -bottom-4 -right-4 glass rounded-xl px-4 py-3 animate-float">
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`w-3 h-3 rounded-full animate-pulse ${
-                          hero.availabilityStatus?.isAvailable !== false
-                            ? "bg-green-500"
-                            : "bg-amber-500"
-                        }`}
-                      />
-                      <span className="text-sm font-medium">
-                        {hero.availabilityStatus.text}
-                      </span>
-                    </div>
-                  </div>
-                )}
-
-                {/* Stats Badge */}
-                {hero.statsBadge?.enabled !== false && hero.statsBadge?.value && (
-                  <div className="absolute -top-4 -left-4 glass rounded-xl px-4 py-3 animate-float animation-delay-500">
-                    <div className="text-2xl font-bold text-primary">
-                      {hero.statsBadge.value}
-                    </div>
-                    <div className="text-xs text-muted-foreground">
-                      {hero.statsBadge.label}
-                    </div>
-                  </div>
-                )}
-              </div>
+              {heroSocials.length > 0 && (
+                <div className="flex items-center gap-3 pl-2 border-l border-border">
+                  {heroSocials.map((social, idx) => {
+                    const Icon = getIconComponent(
+                      social.icon || social.platform,
+                      Globe
+                    );
+                    return (
+                      <a
+                        key={social._id || idx}
+                        href={social.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={social.label || social.platform}
+                        className="text-muted-foreground hover:text-primary transition-colors"
+                      >
+                        <Icon className="w-4 h-4" />
+                      </a>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Skills Marquee */}
-        {hero.showSkillsMarquee !== false && marqueeSkills.length > 0 && (
-          <div className="mt-20 animate-fade-in animation-delay-600">
-            <p className="text-sm text-muted-foreground mb-6 text-center">
-              Technologies I work with
-            </p>
-            <div className="relative overflow-hidden">
-              <div
-                className="absolute left-0 top-0 bottom-0 w-32
-               bg-gradient-to-r from-background to-transparent z-10"
-              />
-              <div
-                className="absolute right-0 top-0 bottom-0 w-32
-               bg-gradient-to-l from-background to-transparent z-10"
-              />
-              <div className="flex animate-marquee">
-                {[...marqueeSkills, ...marqueeSkills].map((skill, idx) => (
-                  <div key={`${skill}-${idx}`} className="flex-shrink-0 px-8 py-4">
-                    <span className="text-xl font-semibold text-muted-foreground/50 hover:text-muted-foreground transition-colors">
-                      {skill}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
+        {/* Bottom Editorial Anchor Strip */}
+        <div className="relative z-10 flex items-end justify-between pt-8">
+          <div className="flex items-center gap-6">
+            <a
+              href="#about"
+              className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-muted-foreground hover:text-primary transition-colors"
+            >
+              Scroll Down
+            </a>
+            {hero.availabilityStatus?.text && (
+              <span className="hidden sm:inline-flex items-center gap-2 font-mono-tech text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    hero.availabilityStatus?.isAvailable !== false
+                      ? "bg-primary"
+                      : "bg-amber-400"
+                  }`}
+                />
+                {hero.availabilityStatus.text}
+              </span>
+            )}
           </div>
-        )}
+
+          {/* Minimal Vertical Line + Dot Indicator */}
+          <a
+            href="#about"
+            aria-label="Scroll to about section"
+            className="flex flex-col items-center group"
+          >
+            <span className="w-px h-16 sm:h-20 bg-border group-hover:bg-primary transition-colors" />
+            <span className="w-1.5 h-1.5 rounded-full bg-foreground group-hover:bg-primary transition-colors" />
+          </a>
+        </div>
       </div>
 
-      <div
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 
-      animate-fade-in animation-delay-800"
-      >
-        <a
-          href="#about"
-          className="flex flex-col items-center gap-2 text-muted-foreground hover:text-primary transition-colors group"
-        >
-          <span className="text-xs uppercase tracking-wider">Scroll</span>
-          <ChevronDown className="w-6 h-6 animate-bounce" />
-        </a>
-      </div>
+      {/* Subtle Bottom Stack Ticker */}
+      {hero.showSkillsMarquee !== false && marqueeSkills.length > 0 && (
+        <div className="border-y border-border bg-card/70 overflow-hidden">
+          <div className="flex animate-marquee py-3">
+            {[...marqueeSkills, ...marqueeSkills].map((skill, idx) => (
+              <div
+                key={`${skill}-${idx}`}
+                className="flex-shrink-0 flex items-center gap-6 px-6"
+              >
+                <span className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                  {skill}
+                </span>
+                <span className="w-1 h-1 bg-border inline-block" />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Resume Preview Modal */}
       {showResumePreview && hasResume && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-          <div className="glass-strong rounded-2xl w-full max-w-4xl h-[85vh] flex flex-col overflow-hidden border border-border">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-border">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+          onClick={() => setShowResumePreview(false)}
+        >
+          <div
+            className="bg-card rounded-lg w-full max-w-4xl h-[85vh] flex flex-col overflow-hidden border border-border"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-surface">
               <div>
-                <h3 className="font-semibold text-lg">
+                <h3 className="font-display font-semibold text-sm">
                   {resume.fileName || "Resume Preview"}
                 </h3>
                 {resume.lastUpdatedAt && (
-                  <p className="text-xs text-muted-foreground">
+                  <p className="font-mono-tech text-[11px] text-muted-foreground">
                     Updated {new Date(resume.lastUpdatedAt).toLocaleDateString()}
                   </p>
                 )}
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
                 <a
                   href={getResumeDownloadUrl()}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-primary text-primary-foreground text-xs font-semibold"
                 >
-                  <Download className="w-4 h-4" />
+                  <Download className="w-3.5 h-3.5" />
                   Download
                 </a>
                 <button
                   onClick={() => setShowResumePreview(false)}
-                  className="p-2 rounded-full hover:bg-surface"
+                  className="p-1.5 rounded text-muted-foreground hover:text-foreground hover:bg-card"
                   aria-label="Close resume preview"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
             </div>

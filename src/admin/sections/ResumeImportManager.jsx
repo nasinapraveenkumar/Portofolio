@@ -6,19 +6,19 @@ import {
   Loader2,
   Plus,
   RotateCcw,
-  Sparkles,
   Trash2,
   Upload,
 } from "lucide-react";
 import { adminApi } from "@/services/api";
 import { useToast } from "../components/ToastContext";
 import { TagInput } from "../components/TagInput";
+import { PageHeader } from "../components/SettingsLayout";
 
 export const ResumeImportManager = ({ onNavigate }) => {
   const toast = useToast();
   const fileRef = useRef(null);
 
-  const [inputMode, setInputMode] = useState("file"); // 'file' | 'text'
+  const [inputMode, setInputMode] = useState("file");
   const [selectedFile, setSelectedFile] = useState(null);
   const [rawText, setRawText] = useState("");
   const [parsing, setParsing] = useState(false);
@@ -73,7 +73,9 @@ export const ResumeImportManager = ({ onNavigate }) => {
       const d = res.data;
       setParsedData(d);
       setApplySections({
-        profile: Boolean(d.profile?.fullName || d.profile?.email || d.profile?.shortIntroduction),
+        profile: Boolean(
+          d.profile?.fullName || d.profile?.email || d.profile?.shortIntroduction
+        ),
         "social-links": (d.socialLinks?.length || 0) > 0,
         skills: (d.skills?.length || 0) > 0,
         projects: (d.projects?.length || 0) > 0,
@@ -83,7 +85,7 @@ export const ResumeImportManager = ({ onNavigate }) => {
         achievements: (d.achievements?.length || 0) > 0,
       });
       setSetAsActiveResume(Boolean(d.uploadedFileMeta?.fileUrl));
-      toast.success("Resume detected! Review and edit the extracted fields below.");
+      toast.success("Resume parsed — review and edit extracted fields below");
     } catch (err) {
       toast.error(err.message || "Failed to parse resume");
     } finally {
@@ -118,7 +120,7 @@ export const ResumeImportManager = ({ onNavigate }) => {
         uploadedFileMeta: parsedData.uploadedFileMeta,
       });
       setAppliedResult(res.data);
-      toast.success("Reviewed resume data imported into your portfolio!");
+      toast.success("Reviewed resume fields imported into your portfolio");
     } catch (err) {
       toast.error(err.message || "Failed to apply imported resume data");
     } finally {
@@ -153,54 +155,47 @@ export const ResumeImportManager = ({ onNavigate }) => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-primary" />
-            Smart Resume Auto-Fill &amp; Review
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            Upload a resume PDF/TXT or paste text to automatically detect skills, projects, experience, education, and contact info — then review &amp; edit before publishing.
-          </p>
-        </div>
+      <PageHeader
+        title="Resume Auto-Fill & Review"
+        description="Extract profile info, skills, projects, experience, education, and certifications from a PDF or text resume, then review and edit before applying."
+        actions={
+          parsedData && (
+            <button
+              type="button"
+              onClick={() => {
+                setParsedData(null);
+                setAppliedResult(null);
+              }}
+              className="admin-btn-secondary"
+            >
+              <RotateCcw className="w-3.5 h-3.5" /> Parse another file
+            </button>
+          )
+        }
+      />
 
-        {parsedData && (
-          <button
-            type="button"
-            onClick={() => {
-              setParsedData(null);
-              setAppliedResult(null);
-            }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl glass text-xs hover:text-primary"
-          >
-            <RotateCcw className="w-3.5 h-3.5" /> Parse Another Resume
-          </button>
-        )}
-      </div>
-
-      {/* Step 1: Upload / Paste Input */}
+      {/* Step 1: Upload or Paste */}
       {!parsedData && (
-        <div className="glass rounded-2xl p-6 border border-border space-y-5">
-          <div className="flex gap-2">
+        <div className="admin-panel p-6 space-y-5">
+          <div className="inline-flex rounded-md border border-[var(--adm-border)] bg-[var(--adm-bg)] p-0.5">
             <button
               type="button"
               onClick={() => setInputMode("file")}
-              className={`px-4 py-2 rounded-xl text-xs font-medium transition-all ${
+              className={`px-3.5 py-1.5 rounded text-xs font-medium transition-colors ${
                 inputMode === "file"
-                  ? "bg-primary text-primary-foreground"
-                  : "glass text-muted-foreground hover:text-foreground"
+                  ? "bg-[var(--adm-surface-hover)] text-[var(--adm-text)]"
+                  : "text-[var(--adm-text-muted)] hover:text-[var(--adm-text)]"
               }`}
             >
-              Upload Resume (PDF / TXT)
+              Upload PDF / TXT
             </button>
             <button
               type="button"
               onClick={() => setInputMode("text")}
-              className={`px-4 py-2 rounded-xl text-xs font-medium transition-all ${
+              className={`px-3.5 py-1.5 rounded text-xs font-medium transition-colors ${
                 inputMode === "text"
-                  ? "bg-primary text-primary-foreground"
-                  : "glass text-muted-foreground hover:text-foreground"
+                  ? "bg-[var(--adm-surface-hover)] text-[var(--adm-text)]"
+                  : "text-[var(--adm-text-muted)] hover:text-[var(--adm-text)]"
               }`}
             >
               Paste Resume Text
@@ -210,7 +205,7 @@ export const ResumeImportManager = ({ onNavigate }) => {
           {inputMode === "file" ? (
             <div
               onClick={() => !parsing && fileRef.current?.click()}
-              className="border-2 border-dashed border-border hover:border-primary/60 rounded-2xl p-10 text-center cursor-pointer bg-surface/40 transition-colors space-y-3"
+              className="border border-dashed border-[var(--adm-border-strong)] hover:border-[var(--adm-accent)] rounded-md p-10 text-center cursor-pointer bg-[var(--adm-bg)] transition-colors space-y-2.5"
             >
               <input
                 ref={fileRef}
@@ -220,42 +215,42 @@ export const ResumeImportManager = ({ onNavigate }) => {
                 className="hidden"
               />
               {parsing ? (
-                <Loader2 className="w-10 h-10 text-primary animate-spin mx-auto" />
+                <Loader2 className="w-7 h-7 text-[var(--adm-accent)] animate-spin mx-auto" />
               ) : (
-                <Upload className="w-10 h-10 text-primary mx-auto" />
+                <Upload className="w-7 h-7 text-[var(--adm-text-muted)] mx-auto" />
               )}
               <div>
-                <p className="font-semibold text-sm">
+                <p className="text-sm font-medium text-[var(--adm-text)]">
                   {parsing
-                    ? "Scanning & extracting resume fields..."
-                    : "Click to upload your Resume (PDF or TXT)"}
+                    ? "Extracting resume fields…"
+                    : "Select a resume file (PDF, TXT, or MD)"}
                 </p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Automatically detects name, email, phone, links, skills, projects, experience, education, certifications &amp; achievements.
+                <p className="text-xs text-[var(--adm-text-muted)] mt-1">
+                  Detects contact info, links, skills, projects, experience, education, certifications, and achievements for review.
                 </p>
               </div>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3">
               <textarea
                 rows={10}
                 value={rawText}
                 onChange={(e) => setRawText(e.target.value)}
-                placeholder="Paste your full resume text here..."
-                className="w-full p-4 bg-surface rounded-xl border border-border text-sm outline-none focus:border-primary resize-y"
+                placeholder="Paste your full resume text here…"
+                className="admin-input resize-y font-mono text-xs"
               />
               <button
                 type="button"
                 disabled={parsing}
                 onClick={() => handleParse()}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 disabled:opacity-50"
+                className="admin-btn-primary"
               >
                 {parsing ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
-                  <FileSearch className="w-4 h-4" />
+                  <FileSearch className="w-3.5 h-3.5" />
                 )}
-                {parsing ? "Parsing..." : "Detect Fields for Review"}
+                {parsing ? "Parsing…" : "Detect fields for review"}
               </button>
             </div>
           )}
@@ -264,60 +259,60 @@ export const ResumeImportManager = ({ onNavigate }) => {
 
       {/* Applied Banner */}
       {appliedResult && (
-        <div className="glass rounded-2xl p-5 border border-emerald-500/40 bg-emerald-500/10 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <CheckCircle2 className="w-5 h-5 text-emerald-400 mt-0.5 flex-shrink-0" />
+        <div className="admin-panel p-4 border-emerald-500/35 bg-[var(--adm-success-soft)] flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-start gap-2.5">
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 flex-shrink-0" />
             <div>
-              <h3 className="font-semibold text-sm text-emerald-300">
-                Resume fields applied to your live portfolio!
-              </h3>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Imported summary: {JSON.stringify(appliedResult)}
-              </p>
+              <div className="text-xs font-semibold text-emerald-300">
+                Reviewed resume fields applied to your portfolio
+              </div>
+              <div className="text-[11px] text-[var(--adm-text-muted)] mt-0.5 font-mono">
+                {JSON.stringify(appliedResult)}
+              </div>
             </div>
           </div>
           <div className="flex gap-2">
             <button
               type="button"
               onClick={() => onNavigate?.("overview")}
-              className="px-3.5 py-2 rounded-xl glass text-xs font-medium hover:text-primary"
+              className="admin-btn-secondary text-xs py-1.5"
             >
-              View Dashboard Preview
+              Open Overview
             </button>
             <a
               href="/"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-3.5 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-medium"
+              className="admin-btn-primary text-xs py-1.5"
             >
-              Open Public Portfolio
+              View Live Portfolio
             </a>
           </div>
         </div>
       )}
 
-      {/* Step 2: Review & Edit Extracted Fields */}
+      {/* Step 2: Review & Edit */}
       {parsedData && (
-        <div className="space-y-6">
-          {/* Action Bar */}
-          <div className="glass-strong rounded-2xl p-4 border border-primary/30 flex flex-wrap items-center justify-between gap-4 sticky top-16 z-20">
+        <div className="space-y-5">
+          {/* Sticky Action Bar */}
+          <div className="admin-panel p-4 bg-[var(--adm-surface)] flex flex-wrap items-center justify-between gap-3 sticky top-16 z-20">
             <div className="space-y-1">
-              <div className="text-sm font-semibold">
+              <div className="text-sm font-medium text-[var(--adm-text)]">
                 Review &amp; Edit Detected Fields
               </div>
               {parsedData.uploadedFileMeta?.fileUrl && (
-                <label className="inline-flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+                <label className="inline-flex items-center gap-2 text-xs text-[var(--adm-text-muted)] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={setAsActiveResume}
                     onChange={(e) => setSetAsActiveResume(e.target.checked)}
-                    className="accent-[var(--color-primary)]"
+                    className="accent-[#C6FF4D]"
                   />
                   Also set{" "}
-                  <strong className="text-foreground">
+                  <strong className="text-[var(--adm-text)]">
                     {parsedData.uploadedFileMeta.fileName}
                   </strong>{" "}
-                  as my active downloadable CV
+                  as downloadable CV
                 </label>
               )}
             </div>
@@ -326,59 +321,59 @@ export const ResumeImportManager = ({ onNavigate }) => {
               <button
                 type="button"
                 onClick={() => setShowRawPreview((p) => !p)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl glass text-xs"
+                className="admin-btn-secondary"
               >
-                <FileText className="w-3.5 h-3.5 text-primary" />
-                {showRawPreview ? "Hide Extracted Text" : "View Extracted Text"}
+                <FileText className="w-3.5 h-3.5" />
+                {showRawPreview ? "Hide extracted text" : "Show extracted text"}
               </button>
               <button
                 type="button"
                 disabled={applying}
                 onClick={handleApply}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 disabled:opacity-50"
+                className="admin-btn-primary"
               >
                 {applying ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
-                  <CheckCircle2 className="w-4 h-4" />
+                  <CheckCircle2 className="w-3.5 h-3.5" />
                 )}
-                {applying ? "Applying..." : "Apply Selected to Portfolio"}
+                {applying ? "Applying…" : "Apply selected to portfolio"}
               </button>
             </div>
           </div>
 
           {showRawPreview && (
-            <div className="glass rounded-2xl p-4 border border-border">
-              <h4 className="text-xs font-semibold text-muted-foreground mb-2">
-                Raw Extracted Resume Text
-              </h4>
-              <pre className="text-xs text-muted-foreground whitespace-pre-wrap max-h-60 overflow-y-auto bg-surface p-3 rounded-xl">
+            <div className="admin-panel p-4">
+              <div className="text-[11px] font-medium uppercase tracking-wider text-[var(--adm-text-muted)] mb-2">
+                Extracted Raw Text
+              </div>
+              <pre className="text-xs text-[var(--adm-text-muted)] whitespace-pre-wrap max-h-60 overflow-y-auto admin-scroll bg-[var(--adm-bg)] p-3 rounded border border-[var(--adm-border)]">
                 {parsedData.rawTextPreview}
               </pre>
             </div>
           )}
 
-          {/* 1. Profile & Contact Info */}
-          <div className="glass rounded-2xl p-6 border border-border space-y-4">
-            <div className="flex items-center justify-between">
-              <label className="inline-flex items-center gap-2.5 font-semibold cursor-pointer">
+          {/* Profile & Contact */}
+          <div className="admin-panel overflow-hidden">
+            <div className="px-5 py-3 border-b border-[var(--adm-border)] bg-[var(--adm-surface)]/60">
+              <label className="inline-flex items-center gap-2.5 text-sm font-medium cursor-pointer">
                 <input
                   type="checkbox"
                   checked={applySections.profile}
                   onChange={(e) =>
                     setApplySections({ ...applySections, profile: e.target.checked })
                   }
-                  className="w-4 h-4 accent-[var(--color-primary)]"
+                  className="accent-[#C6FF4D]"
                 />
-                <span>Profile, Hero &amp; Contact Information</span>
+                <span>Profile, Hero &amp; Contact Info</span>
               </label>
             </div>
 
             {applySections.profile && (
-              <div className="space-y-4 pt-2">
+              <div className="p-5 space-y-4">
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-xs font-medium mb-1">Full Name</label>
+                    <label className="admin-label">Full Name</label>
                     <input
                       type="text"
                       value={parsedData.profile?.fullName || ""}
@@ -388,11 +383,11 @@ export const ResumeImportManager = ({ onNavigate }) => {
                           profile: { ...parsedData.profile, fullName: e.target.value },
                         })
                       }
-                      className="w-full px-3 py-2 bg-surface rounded-xl border border-border text-sm outline-none focus:border-primary"
+                      className="admin-input"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium mb-1">Professional Title</label>
+                    <label className="admin-label">Professional Title</label>
                     <input
                       type="text"
                       value={parsedData.profile?.professionalTitle || ""}
@@ -405,11 +400,11 @@ export const ResumeImportManager = ({ onNavigate }) => {
                           },
                         })
                       }
-                      className="w-full px-3 py-2 bg-surface rounded-xl border border-border text-sm outline-none focus:border-primary"
+                      className="admin-input"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium mb-1">Location</label>
+                    <label className="admin-label">Location</label>
                     <input
                       type="text"
                       value={parsedData.profile?.location || ""}
@@ -419,11 +414,11 @@ export const ResumeImportManager = ({ onNavigate }) => {
                           profile: { ...parsedData.profile, location: e.target.value },
                         })
                       }
-                      className="w-full px-3 py-2 bg-surface rounded-xl border border-border text-sm outline-none focus:border-primary"
+                      className="admin-input"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium mb-1">Email</label>
+                    <label className="admin-label">Email</label>
                     <input
                       type="email"
                       value={parsedData.profile?.email || ""}
@@ -433,11 +428,11 @@ export const ResumeImportManager = ({ onNavigate }) => {
                           profile: { ...parsedData.profile, email: e.target.value },
                         })
                       }
-                      className="w-full px-3 py-2 bg-surface rounded-xl border border-border text-sm outline-none focus:border-primary"
+                      className="admin-input"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium mb-1">Phone</label>
+                    <label className="admin-label">Phone</label>
                     <input
                       type="text"
                       value={parsedData.profile?.phone || ""}
@@ -447,15 +442,13 @@ export const ResumeImportManager = ({ onNavigate }) => {
                           profile: { ...parsedData.profile, phone: e.target.value },
                         })
                       }
-                      className="w-full px-3 py-2 bg-surface rounded-xl border border-border text-sm outline-none focus:border-primary"
+                      className="admin-input"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium mb-1">
-                    Summary / Short Introduction
-                  </label>
+                  <label className="admin-label">Summary / Short Introduction</label>
                   <textarea
                     rows={3}
                     value={stripHtml(parsedData.profile?.shortIntroduction || "")}
@@ -469,17 +462,16 @@ export const ResumeImportManager = ({ onNavigate }) => {
                         },
                       })
                     }
-                    className="w-full px-3 py-2 bg-surface rounded-xl border border-border text-sm outline-none focus:border-primary resize-none"
+                    className="admin-input resize-none"
                   />
                 </div>
               </div>
             )}
           </div>
 
-          {/* 2. Social Links */}
+          {/* Social Links */}
           <SectionReviewBlock
             title="Detected Social Links"
-            sectionKey="social-links"
             items={parsedData.socialLinks || []}
             enabled={applySections["social-links"]}
             mode={importModes["social-links"]}
@@ -498,44 +490,48 @@ export const ResumeImportManager = ({ onNavigate }) => {
               })
             }
           >
-            {(parsedData.socialLinks || []).map((item, idx) => (
-              <div key={idx} className="flex flex-wrap items-center gap-2 p-3 rounded-xl bg-surface/60 border border-border">
-                <input
-                  type="text"
-                  placeholder="Platform"
-                  value={item.platform || ""}
-                  onChange={(e) =>
-                    updateListItem("social-links", idx, {
-                      platform: e.target.value,
-                      label: e.target.value,
-                    })
-                  }
-                  className="w-36 px-3 py-1.5 bg-surface rounded-lg border border-border text-xs"
-                />
-                <input
-                  type="text"
-                  placeholder="URL"
-                  value={item.url || ""}
-                  onChange={(e) =>
-                    updateListItem("social-links", idx, { url: e.target.value })
-                  }
-                  className="flex-1 min-w-[200px] px-3 py-1.5 bg-surface rounded-lg border border-border text-xs"
-                />
-                <button
-                  type="button"
-                  onClick={() => removeListItem("social-links", idx)}
-                  className="p-1.5 text-red-400 hover:bg-red-500/10 rounded-lg"
+            <div className="space-y-2">
+              {(parsedData.socialLinks || []).map((item, idx) => (
+                <div
+                  key={idx}
+                  className="flex flex-wrap items-center gap-2 p-2.5 rounded border border-[var(--adm-border)] bg-[var(--adm-bg)]"
                 >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
-            ))}
+                  <input
+                    type="text"
+                    placeholder="Platform"
+                    value={item.platform || ""}
+                    onChange={(e) =>
+                      updateListItem("social-links", idx, {
+                        platform: e.target.value,
+                        label: e.target.value,
+                      })
+                    }
+                    className="admin-input w-36 text-xs py-1.5"
+                  />
+                  <input
+                    type="text"
+                    placeholder="URL"
+                    value={item.url || ""}
+                    onChange={(e) =>
+                      updateListItem("social-links", idx, { url: e.target.value })
+                    }
+                    className="admin-input flex-1 min-w-[200px] text-xs py-1.5"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeListItem("social-links", idx)}
+                    className="p-1.5 text-[var(--adm-text-muted)] hover:text-red-400"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
           </SectionReviewBlock>
 
-          {/* 3. Skills */}
+          {/* Skills */}
           <SectionReviewBlock
             title="Detected Skills"
-            sectionKey="skills"
             items={parsedData.skills || []}
             enabled={applySections.skills}
             mode={importModes.skills}
@@ -558,26 +554,26 @@ export const ResumeImportManager = ({ onNavigate }) => {
               {(parsedData.skills || []).map((sk, idx) => (
                 <div
                   key={idx}
-                  className="p-3 rounded-xl bg-surface/60 border border-border space-y-2"
+                  className="p-2.5 rounded border border-[var(--adm-border)] bg-[var(--adm-bg)] space-y-2"
                 >
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5">
                     <input
                       type="text"
                       value={sk.name || ""}
                       onChange={(e) =>
                         updateListItem("skills", idx, { name: e.target.value })
                       }
-                      className="flex-1 px-2.5 py-1.5 bg-surface rounded-lg border border-border text-xs font-medium"
+                      className="admin-input flex-1 text-xs py-1 font-medium"
                     />
                     <button
                       type="button"
                       onClick={() => removeListItem("skills", idx)}
-                      className="p-1 text-red-400 hover:bg-red-500/10 rounded"
+                      className="p-1 text-[var(--adm-text-muted)] hover:text-red-400"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5">
                     <input
                       type="text"
                       placeholder="Category"
@@ -585,7 +581,7 @@ export const ResumeImportManager = ({ onNavigate }) => {
                       onChange={(e) =>
                         updateListItem("skills", idx, { category: e.target.value })
                       }
-                      className="flex-1 px-2.5 py-1 bg-surface rounded-lg border border-border text-[11px]"
+                      className="admin-input flex-1 text-[11px] py-1"
                     />
                     <input
                       type="number"
@@ -597,7 +593,7 @@ export const ResumeImportManager = ({ onNavigate }) => {
                           proficiency: Number(e.target.value),
                         })
                       }
-                      className="w-16 px-2 py-1 bg-surface rounded-lg border border-border text-[11px]"
+                      className="admin-input w-16 text-[11px] py-1 tabular-nums"
                     />
                   </div>
                 </div>
@@ -605,10 +601,9 @@ export const ResumeImportManager = ({ onNavigate }) => {
             </div>
           </SectionReviewBlock>
 
-          {/* 4. Projects */}
+          {/* Projects */}
           <SectionReviewBlock
             title="Detected Projects"
-            sectionKey="projects"
             items={parsedData.projects || []}
             enabled={applySections.projects}
             mode={importModes.projects}
@@ -632,7 +627,7 @@ export const ResumeImportManager = ({ onNavigate }) => {
               {(parsedData.projects || []).map((proj, idx) => (
                 <div
                   key={idx}
-                  className="p-4 rounded-xl bg-surface/60 border border-border space-y-3"
+                  className="p-3.5 rounded border border-[var(--adm-border)] bg-[var(--adm-bg)] space-y-3"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="grid sm:grid-cols-2 gap-2 flex-1">
@@ -643,7 +638,7 @@ export const ResumeImportManager = ({ onNavigate }) => {
                         onChange={(e) =>
                           updateListItem("projects", idx, { title: e.target.value })
                         }
-                        className="px-3 py-2 bg-surface rounded-lg border border-border text-sm font-medium"
+                        className="admin-input text-sm font-medium py-1.5"
                       />
                       <input
                         type="text"
@@ -652,13 +647,13 @@ export const ResumeImportManager = ({ onNavigate }) => {
                         onChange={(e) =>
                           updateListItem("projects", idx, { category: e.target.value })
                         }
-                        className="px-3 py-2 bg-surface rounded-lg border border-border text-sm"
+                        className="admin-input text-sm py-1.5"
                       />
                     </div>
                     <button
                       type="button"
                       onClick={() => removeListItem("projects", idx)}
-                      className="p-2 text-red-400 hover:bg-red-500/10 rounded-lg"
+                      className="p-1.5 text-[var(--adm-text-muted)] hover:text-red-400"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -671,7 +666,7 @@ export const ResumeImportManager = ({ onNavigate }) => {
                         description: `<p>${e.target.value}</p>`,
                       })
                     }
-                    className="w-full px-3 py-2 bg-surface rounded-lg border border-border text-xs resize-none"
+                    className="admin-input text-xs resize-none"
                   />
                   <TagInput
                     label="Technologies"
@@ -688,7 +683,7 @@ export const ResumeImportManager = ({ onNavigate }) => {
                       onChange={(e) =>
                         updateListItem("projects", idx, { githubUrl: e.target.value })
                       }
-                      className="px-3 py-1.5 bg-surface rounded-lg border border-border text-xs"
+                      className="admin-input text-xs py-1.5"
                     />
                     <input
                       type="text"
@@ -697,7 +692,7 @@ export const ResumeImportManager = ({ onNavigate }) => {
                       onChange={(e) =>
                         updateListItem("projects", idx, { liveUrl: e.target.value })
                       }
-                      className="px-3 py-1.5 bg-surface rounded-lg border border-border text-xs"
+                      className="admin-input text-xs py-1.5"
                     />
                   </div>
                 </div>
@@ -705,10 +700,9 @@ export const ResumeImportManager = ({ onNavigate }) => {
             </div>
           </SectionReviewBlock>
 
-          {/* 5. Experience */}
+          {/* Experience */}
           <SectionReviewBlock
             title="Detected Experience"
-            sectionKey="experience"
             items={parsedData.experience || []}
             enabled={applySections.experience}
             mode={importModes.experience}
@@ -733,7 +727,7 @@ export const ResumeImportManager = ({ onNavigate }) => {
               {(parsedData.experience || []).map((exp, idx) => (
                 <div
                   key={idx}
-                  className="p-4 rounded-xl bg-surface/60 border border-border space-y-3"
+                  className="p-3.5 rounded border border-[var(--adm-border)] bg-[var(--adm-bg)] space-y-3"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2 flex-1">
@@ -744,7 +738,7 @@ export const ResumeImportManager = ({ onNavigate }) => {
                         onChange={(e) =>
                           updateListItem("experience", idx, { position: e.target.value })
                         }
-                        className="px-3 py-2 bg-surface rounded-lg border border-border text-xs font-medium"
+                        className="admin-input text-xs font-medium py-1.5"
                       />
                       <input
                         type="text"
@@ -753,7 +747,7 @@ export const ResumeImportManager = ({ onNavigate }) => {
                         onChange={(e) =>
                           updateListItem("experience", idx, { companyName: e.target.value })
                         }
-                        className="px-3 py-2 bg-surface rounded-lg border border-border text-xs"
+                        className="admin-input text-xs py-1.5"
                       />
                       <input
                         type="text"
@@ -762,7 +756,7 @@ export const ResumeImportManager = ({ onNavigate }) => {
                         onChange={(e) =>
                           updateListItem("experience", idx, { startDate: e.target.value })
                         }
-                        className="px-3 py-2 bg-surface rounded-lg border border-border text-xs"
+                        className="admin-input text-xs py-1.5"
                       />
                       <input
                         type="text"
@@ -771,13 +765,13 @@ export const ResumeImportManager = ({ onNavigate }) => {
                         onChange={(e) =>
                           updateListItem("experience", idx, { endDate: e.target.value })
                         }
-                        className="px-3 py-2 bg-surface rounded-lg border border-border text-xs"
+                        className="admin-input text-xs py-1.5"
                       />
                     </div>
                     <button
                       type="button"
                       onClick={() => removeListItem("experience", idx)}
-                      className="p-2 text-red-400 hover:bg-red-500/10 rounded-lg"
+                      className="p-1.5 text-[var(--adm-text-muted)] hover:text-red-400"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -791,7 +785,7 @@ export const ResumeImportManager = ({ onNavigate }) => {
                       onChange={(e) =>
                         updateListItem("experience", idx, { location: e.target.value })
                       }
-                      className="px-3 py-1.5 bg-surface rounded-lg border border-border text-xs"
+                      className="admin-input w-56 text-xs py-1.5"
                     />
                     <label className="inline-flex items-center gap-2 text-xs">
                       <input
@@ -802,8 +796,9 @@ export const ResumeImportManager = ({ onNavigate }) => {
                             currentlyWorking: e.target.checked,
                           })
                         }
+                        className="accent-[#C6FF4D]"
                       />
-                      Currently Working
+                      Currently working
                     </label>
                   </div>
 
@@ -816,7 +811,7 @@ export const ResumeImportManager = ({ onNavigate }) => {
                         description: `<p>${e.target.value}</p>`,
                       })
                     }
-                    className="w-full px-3 py-2 bg-surface rounded-lg border border-border text-xs resize-none"
+                    className="admin-input text-xs resize-none"
                   />
 
                   <TagInput
@@ -831,10 +826,9 @@ export const ResumeImportManager = ({ onNavigate }) => {
             </div>
           </SectionReviewBlock>
 
-          {/* 6. Education */}
+          {/* Education */}
           <SectionReviewBlock
             title="Detected Education"
-            sectionKey="education"
             items={parsedData.education || []}
             enabled={applySections.education}
             mode={importModes.education}
@@ -853,11 +847,11 @@ export const ResumeImportManager = ({ onNavigate }) => {
               })
             }
           >
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {(parsedData.education || []).map((edu, idx) => (
                 <div
                   key={idx}
-                  className="p-4 rounded-xl bg-surface/60 border border-border space-y-2.5"
+                  className="p-3.5 rounded border border-[var(--adm-border)] bg-[var(--adm-bg)]"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 flex-1">
@@ -870,7 +864,7 @@ export const ResumeImportManager = ({ onNavigate }) => {
                             institutionName: e.target.value,
                           })
                         }
-                        className="px-3 py-2 bg-surface rounded-lg border border-border text-xs font-medium"
+                        className="admin-input text-xs font-medium py-1.5"
                       />
                       <input
                         type="text"
@@ -879,7 +873,7 @@ export const ResumeImportManager = ({ onNavigate }) => {
                         onChange={(e) =>
                           updateListItem("education", idx, { degree: e.target.value })
                         }
-                        className="px-3 py-2 bg-surface rounded-lg border border-border text-xs"
+                        className="admin-input text-xs py-1.5"
                       />
                       <input
                         type="text"
@@ -888,7 +882,7 @@ export const ResumeImportManager = ({ onNavigate }) => {
                         onChange={(e) =>
                           updateListItem("education", idx, { branch: e.target.value })
                         }
-                        className="px-3 py-2 bg-surface rounded-lg border border-border text-xs"
+                        className="admin-input text-xs py-1.5"
                       />
                       <input
                         type="text"
@@ -897,7 +891,7 @@ export const ResumeImportManager = ({ onNavigate }) => {
                         onChange={(e) =>
                           updateListItem("education", idx, { startYear: e.target.value })
                         }
-                        className="px-3 py-2 bg-surface rounded-lg border border-border text-xs"
+                        className="admin-input text-xs py-1.5"
                       />
                       <input
                         type="text"
@@ -906,7 +900,7 @@ export const ResumeImportManager = ({ onNavigate }) => {
                         onChange={(e) =>
                           updateListItem("education", idx, { endYear: e.target.value })
                         }
-                        className="px-3 py-2 bg-surface rounded-lg border border-border text-xs"
+                        className="admin-input text-xs py-1.5"
                       />
                       <input
                         type="text"
@@ -915,13 +909,13 @@ export const ResumeImportManager = ({ onNavigate }) => {
                         onChange={(e) =>
                           updateListItem("education", idx, { grade: e.target.value })
                         }
-                        className="px-3 py-2 bg-surface rounded-lg border border-border text-xs"
+                        className="admin-input text-xs py-1.5"
                       />
                     </div>
                     <button
                       type="button"
                       onClick={() => removeListItem("education", idx)}
-                      className="p-2 text-red-400 hover:bg-red-500/10 rounded-lg"
+                      className="p-1.5 text-[var(--adm-text-muted)] hover:text-red-400"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -931,15 +925,18 @@ export const ResumeImportManager = ({ onNavigate }) => {
             </div>
           </SectionReviewBlock>
 
-          {/* 7. Certifications */}
+          {/* Certifications */}
           <SectionReviewBlock
             title="Detected Certifications"
-            sectionKey="certifications"
             items={parsedData.certifications || []}
             enabled={applySections.certifications}
             mode={importModes.certifications}
-            onToggle={(v) => setApplySections({ ...applySections, certifications: v })}
-            onModeChange={(m) => setImportModes({ ...importModes, certifications: m })}
+            onToggle={(v) =>
+              setApplySections({ ...applySections, certifications: v })
+            }
+            onModeChange={(m) =>
+              setImportModes({ ...importModes, certifications: m })
+            }
             onAdd={() =>
               addListItem("certifications", {
                 name: "Certification",
@@ -950,11 +947,11 @@ export const ResumeImportManager = ({ onNavigate }) => {
               })
             }
           >
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               {(parsedData.certifications || []).map((cert, idx) => (
                 <div
                   key={idx}
-                  className="flex flex-wrap items-center gap-2 p-3 rounded-xl bg-surface/60 border border-border"
+                  className="flex flex-wrap items-center gap-2 p-2.5 rounded border border-[var(--adm-border)] bg-[var(--adm-bg)]"
                 >
                   <input
                     type="text"
@@ -963,7 +960,7 @@ export const ResumeImportManager = ({ onNavigate }) => {
                     onChange={(e) =>
                       updateListItem("certifications", idx, { name: e.target.value })
                     }
-                    className="flex-1 min-w-[180px] px-3 py-1.5 bg-surface rounded-lg border border-border text-xs"
+                    className="admin-input flex-1 min-w-[180px] text-xs py-1.5"
                   />
                   <input
                     type="text"
@@ -974,7 +971,7 @@ export const ResumeImportManager = ({ onNavigate }) => {
                         issuingOrganization: e.target.value,
                       })
                     }
-                    className="w-44 px-3 py-1.5 bg-surface rounded-lg border border-border text-xs"
+                    className="admin-input w-44 text-xs py-1.5"
                   />
                   <input
                     type="text"
@@ -983,24 +980,23 @@ export const ResumeImportManager = ({ onNavigate }) => {
                     onChange={(e) =>
                       updateListItem("certifications", idx, { issueDate: e.target.value })
                     }
-                    className="w-28 px-3 py-1.5 bg-surface rounded-lg border border-border text-xs"
+                    className="admin-input w-28 text-xs py-1.5"
                   />
                   <button
                     type="button"
                     onClick={() => removeListItem("certifications", idx)}
-                    className="p-1.5 text-red-400 hover:bg-red-500/10 rounded-lg"
+                    className="p-1.5 text-[var(--adm-text-muted)] hover:text-red-400"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
               ))}
             </div>
           </SectionReviewBlock>
 
-          {/* 8. Achievements */}
+          {/* Achievements */}
           <SectionReviewBlock
             title="Detected Achievements & Activities"
-            sectionKey="achievements"
             items={parsedData.achievements || []}
             enabled={applySections.achievements}
             mode={importModes.achievements}
@@ -1015,11 +1011,11 @@ export const ResumeImportManager = ({ onNavigate }) => {
               })
             }
           >
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               {(parsedData.achievements || []).map((ach, idx) => (
                 <div
                   key={idx}
-                  className="flex flex-wrap items-center gap-2 p-3 rounded-xl bg-surface/60 border border-border"
+                  className="flex flex-wrap items-center gap-2 p-2.5 rounded border border-[var(--adm-border)] bg-[var(--adm-bg)]"
                 >
                   <input
                     type="text"
@@ -1028,7 +1024,7 @@ export const ResumeImportManager = ({ onNavigate }) => {
                     onChange={(e) =>
                       updateListItem("achievements", idx, { title: e.target.value })
                     }
-                    className="flex-1 min-w-[200px] px-3 py-1.5 bg-surface rounded-lg border border-border text-xs"
+                    className="admin-input flex-1 min-w-[200px] text-xs py-1.5"
                   />
                   <input
                     type="text"
@@ -1039,14 +1035,14 @@ export const ResumeImportManager = ({ onNavigate }) => {
                         description: e.target.value ? `<p>${e.target.value}</p>` : "",
                       })
                     }
-                    className="flex-1 min-w-[200px] px-3 py-1.5 bg-surface rounded-lg border border-border text-xs"
+                    className="admin-input flex-1 min-w-[200px] text-xs py-1.5"
                   />
                   <button
                     type="button"
                     onClick={() => removeListItem("achievements", idx)}
-                    className="p-1.5 text-red-400 hover:bg-red-500/10 rounded-lg"
+                    className="p-1.5 text-[var(--adm-text-muted)] hover:text-red-400"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
               ))}
@@ -1069,18 +1065,18 @@ const SectionReviewBlock = ({
   children,
 }) => {
   return (
-    <div className="glass rounded-2xl p-6 border border-border space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <label className="inline-flex items-center gap-2.5 font-semibold cursor-pointer">
+    <div className="admin-panel overflow-hidden">
+      <div className="px-5 py-3 border-b border-[var(--adm-border)] bg-[var(--adm-surface)]/60 flex flex-wrap items-center justify-between gap-3">
+        <label className="inline-flex items-center gap-2.5 text-sm font-medium cursor-pointer">
           <input
             type="checkbox"
             checked={enabled}
             onChange={(e) => onToggle(e.target.checked)}
-            className="w-4 h-4 accent-[var(--color-primary)]"
+            className="accent-[#C6FF4D]"
           />
           <span>
             {title}{" "}
-            <span className="text-xs font-normal text-muted-foreground">
+            <span className="text-xs font-normal text-[var(--adm-text-muted)] tabular-nums">
               ({items.length} detected)
             </span>
           </span>
@@ -1090,16 +1086,15 @@ const SectionReviewBlock = ({
           <select
             value={mode}
             onChange={(e) => onModeChange(e.target.value)}
-            className="px-2.5 py-1.5 bg-surface rounded-xl border border-border text-xs outline-none"
-            title="Choose whether to append new items or replace existing entries"
+            className="admin-input w-auto text-xs py-1 px-2.5"
           >
-            <option value="merge">Merge with Existing</option>
-            <option value="replace">Replace Existing</option>
+            <option value="merge">Merge with existing</option>
+            <option value="replace">Replace existing</option>
           </select>
           <button
             type="button"
             onClick={onAdd}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-primary/15 text-primary text-xs font-medium"
+            className="admin-btn-secondary text-xs py-1 px-2.5"
           >
             <Plus className="w-3.5 h-3.5" /> Add
           </button>
@@ -1107,13 +1102,15 @@ const SectionReviewBlock = ({
       </div>
 
       {enabled && (
-        items.length > 0 ? (
-          children
-        ) : (
-          <p className="text-xs text-muted-foreground">
-            None detected automatically. Click &quot;Add&quot; to manually include an entry.
-          </p>
-        )
+        <div className="p-5">
+          {items.length > 0 ? (
+            children
+          ) : (
+            <p className="text-xs text-[var(--adm-text-muted)]">
+              None detected automatically. Click &quot;Add&quot; to manually include an entry.
+            </p>
+          )}
+        </div>
       )}
     </div>
   );

@@ -5,6 +5,7 @@ import { useToast } from "../components/ToastContext";
 import { ImageUploader } from "../components/ImageUploader";
 import { RichTextEditor } from "../components/RichTextEditor";
 import { IconPicker } from "../components/IconPicker";
+import { PageHeader, SettingsRow } from "../components/SettingsLayout";
 
 const DRAFT_KEY = "admin_draft_about";
 
@@ -61,7 +62,7 @@ export const AboutManager = () => {
       setAbout(res.data.about);
       localStorage.removeItem(DRAFT_KEY);
       setDraftRestored(false);
-      toast.success("About section saved and published");
+      toast.success("About section saved");
     } catch (err) {
       toast.error(err.message || "Failed to save About section");
     } finally {
@@ -70,7 +71,7 @@ export const AboutManager = () => {
   };
 
   if (loading || !about) {
-    return <div className="glass rounded-2xl p-8 h-64 animate-pulse" />;
+    return <div className="admin-panel h-72 animate-pulse" />;
   }
 
   const updateArrayItem = (field, idx, patch) => {
@@ -94,264 +95,267 @@ export const AboutManager = () => {
   };
 
   return (
-    <form onSubmit={handleSave} className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold">About Section</h2>
-          <p className="text-xs text-muted-foreground">
-            Customize your bio, career objective, highlights, statistics, and custom info fields.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          {draftRestored && (
-            <button
-              type="button"
-              onClick={discardDraft}
-              className="px-3.5 py-2 rounded-xl glass text-xs text-amber-300"
-            >
-              Discard Auto-Saved Draft
+    <form onSubmit={handleSave}>
+      <PageHeader
+        title="About Section"
+        description="Edit your biography, career objective, highlight cards, key metrics, and custom metadata."
+        actions={
+          <>
+            {draftRestored && (
+              <button
+                type="button"
+                onClick={discardDraft}
+                className="admin-btn-secondary text-amber-300"
+              >
+                Discard local draft
+              </button>
+            )}
+            <button type="submit" disabled={saving} className="admin-btn-primary">
+              <Save className="w-3.5 h-3.5" />
+              {saving ? "Saving…" : "Save changes"}
             </button>
-          )}
-          <button
-            type="submit"
-            disabled={saving}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 disabled:opacity-50"
-          >
-            <Save className="w-4 h-4" />
-            {saving ? "Saving..." : "Save Changes"}
-          </button>
-        </div>
-      </div>
+          </>
+        }
+      />
 
-      <div className="glass rounded-2xl p-6 border border-border space-y-5">
-        <div className="grid md:grid-cols-3 gap-4">
-          <div>
-            <label className="block text-sm font-medium mb-1.5">Section Tag</label>
-            <input
-              type="text"
-              value={about.sectionTag || ""}
-              onChange={(e) => setAbout({ ...about, sectionTag: e.target.value })}
-              className="w-full px-3.5 py-2.5 bg-surface rounded-xl border border-border text-sm outline-none focus:border-primary"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1.5">Heading</label>
-            <input
-              type="text"
-              value={about.heading || ""}
-              onChange={(e) => setAbout({ ...about, heading: e.target.value })}
-              className="w-full px-3.5 py-2.5 bg-surface rounded-xl border border-border text-sm outline-none focus:border-primary"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1.5">Heading Accent (Serif)</label>
-            <input
-              type="text"
-              value={about.headingAccent || ""}
-              onChange={(e) => setAbout({ ...about, headingAccent: e.target.value })}
-              className="w-full px-3.5 py-2.5 bg-surface rounded-xl border border-border text-sm outline-none focus:border-primary"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium mb-1.5">Personal Introduction</label>
-          <input
-            type="text"
-            value={about.personalIntroduction || ""}
-            onChange={(e) =>
-              setAbout({ ...about, personalIntroduction: e.target.value })
-            }
-            className="w-full px-3.5 py-2.5 bg-surface rounded-xl border border-border text-sm outline-none focus:border-primary"
-          />
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium mb-1.5">About Description</label>
-          <RichTextEditor
-            value={about.description || ""}
-            onChange={(val) => setAbout({ ...about, description: val })}
-            minHeight="180px"
-          />
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium mb-1.5">Career Objective</label>
-          <textarea
-            rows={3}
-            value={about.careerObjective || ""}
-            onChange={(e) => setAbout({ ...about, careerObjective: e.target.value })}
-            className="w-full px-3.5 py-2.5 bg-surface rounded-xl border border-border text-sm outline-none focus:border-primary resize-none"
-          />
-        </div>
-
-        <ImageUploader
-          label="About Profile Image (if different from Hero image, it appears above highlights)"
-          value={about.profileImage || ""}
-          onChange={(url) => setAbout({ ...about, profileImage: url })}
-        />
-      </div>
-
-      {/* Highlights */}
-      <div className="glass rounded-2xl p-6 border border-border space-y-4">
-        <div className="flex items-center justify-between">
-          <h3 className="font-semibold">Highlights Cards</h3>
-          <button
-            type="button"
-            onClick={() =>
-              addArrayItem("highlights", {
-                icon: "Code2",
-                title: "New Highlight",
-                description: "Describe this strength...",
-              })
-            }
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary/15 text-primary text-xs font-medium"
-          >
-            <Plus className="w-3.5 h-3.5" /> Add Highlight
-          </button>
-        </div>
-
-        <div className="grid md:grid-cols-2 gap-4">
-          {(about.highlights || []).map((item, idx) => (
-            <div
-              key={idx}
-              className="p-4 rounded-xl bg-surface/60 border border-border space-y-3"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-muted-foreground">
-                  Highlight #{idx + 1}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => removeArrayItem("highlights", idx)}
-                  className="text-red-400 hover:text-red-300"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
-              <IconPicker
-                label="Icon"
-                value={item.icon}
-                onChange={(val) => updateArrayItem("highlights", idx, { icon: val })}
-              />
+      <div>
+        <SettingsRow
+          title="Heading & Biography"
+          description="Set the section title, lead statement, rich bio paragraphs, and career objective."
+        >
+          <div className="grid md:grid-cols-3 gap-3">
+            <div>
+              <label className="admin-label">Section Tag</label>
               <input
                 type="text"
-                placeholder="Title"
-                value={item.title}
-                onChange={(e) =>
-                  updateArrayItem("highlights", idx, { title: e.target.value })
-                }
-                className="w-full px-3 py-2 bg-surface rounded-xl border border-border text-sm outline-none"
-              />
-              <textarea
-                rows={2}
-                placeholder="Description"
-                value={item.description}
-                onChange={(e) =>
-                  updateArrayItem("highlights", idx, {
-                    description: e.target.value,
-                  })
-                }
-                className="w-full px-3 py-2 bg-surface rounded-xl border border-border text-sm outline-none resize-none"
+                value={about.sectionTag || ""}
+                onChange={(e) => setAbout({ ...about, sectionTag: e.target.value })}
+                className="admin-input"
               />
             </div>
-          ))}
-        </div>
-      </div>
+            <div>
+              <label className="admin-label">Heading</label>
+              <input
+                type="text"
+                value={about.heading || ""}
+                onChange={(e) => setAbout({ ...about, heading: e.target.value })}
+                className="admin-input"
+              />
+            </div>
+            <div>
+              <label className="admin-label">Heading Accent (Serif)</label>
+              <input
+                type="text"
+                value={about.headingAccent || ""}
+                onChange={(e) => setAbout({ ...about, headingAccent: e.target.value })}
+                className="admin-input"
+              />
+            </div>
+          </div>
 
-      {/* Statistics & Custom Info Fields */}
-      <div className="grid lg:grid-cols-2 gap-6">
-        <div className="glass rounded-2xl p-6 border border-border space-y-4">
+          <div>
+            <label className="admin-label">Personal Introduction</label>
+            <input
+              type="text"
+              value={about.personalIntroduction || ""}
+              onChange={(e) =>
+                setAbout({ ...about, personalIntroduction: e.target.value })
+              }
+              className="admin-input"
+            />
+          </div>
+
+          <div>
+            <label className="admin-label">Biography Description</label>
+            <RichTextEditor
+              value={about.description || ""}
+              onChange={(val) => setAbout({ ...about, description: val })}
+              minHeight="160px"
+            />
+          </div>
+
+          <div>
+            <label className="admin-label">Career Objective Quote</label>
+            <textarea
+              rows={3}
+              value={about.careerObjective || ""}
+              onChange={(e) => setAbout({ ...about, careerObjective: e.target.value })}
+              className="admin-input resize-none"
+            />
+          </div>
+
+          <ImageUploader
+            label="About Image (displays above highlights if distinct from Hero image)"
+            value={about.profileImage || ""}
+            onChange={(url) => setAbout({ ...about, profileImage: url })}
+          />
+        </SettingsRow>
+
+        <SettingsRow
+          title="Highlight Cards"
+          description="Core engineering principles displayed next to your biography."
+        >
           <div className="flex items-center justify-between">
-            <h3 className="font-semibold">Statistics</h3>
+            <span className="text-xs text-[var(--adm-text-muted)]">
+              {(about.highlights || []).length} highlight(s)
+            </span>
             <button
               type="button"
               onClick={() =>
-                addArrayItem("statistics", { label: "Metric", value: "10+" })
+                addArrayItem("highlights", {
+                  icon: "Code2",
+                  title: "New Highlight",
+                  description: "Describe this strength...",
+                })
               }
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-primary/15 text-primary text-xs font-medium"
+              className="admin-btn-secondary text-xs py-1.5 px-2.5"
             >
-              <Plus className="w-3.5 h-3.5" /> Add Stat
+              <Plus className="w-3.5 h-3.5" /> Add highlight
             </button>
           </div>
-          <div className="space-y-2.5">
-            {(about.statistics || []).map((st, idx) => (
-              <div key={idx} className="flex items-center gap-2">
-                <input
-                  type="text"
-                  placeholder="Value (e.g. 10+)"
-                  value={st.value}
-                  onChange={(e) =>
-                    updateArrayItem("statistics", idx, { value: e.target.value })
-                  }
-                  className="w-28 px-3 py-2 bg-surface rounded-xl border border-border text-sm outline-none"
-                />
-                <input
-                  type="text"
-                  placeholder="Label (e.g. Projects Built)"
-                  value={st.label}
-                  onChange={(e) =>
-                    updateArrayItem("statistics", idx, { label: e.target.value })
-                  }
-                  className="flex-1 px-3 py-2 bg-surface rounded-xl border border-border text-sm outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => removeArrayItem("statistics", idx)}
-                  className="p-2 text-red-400 hover:bg-red-500/10 rounded-lg"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
 
-        <div className="glass rounded-2xl p-6 border border-border space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="font-semibold">Custom Information Fields</h3>
-            <button
-              type="button"
-              onClick={() =>
-                addArrayItem("customFields", { label: "Field", value: "Value" })
-              }
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-primary/15 text-primary text-xs font-medium"
-            >
-              <Plus className="w-3.5 h-3.5" /> Add Field
-            </button>
-          </div>
-          <div className="space-y-2.5">
-            {(about.customFields || []).map((cf, idx) => (
-              <div key={idx} className="flex items-center gap-2">
-                <input
-                  type="text"
-                  placeholder="Label (e.g. Degree)"
-                  value={cf.label}
-                  onChange={(e) =>
-                    updateArrayItem("customFields", idx, { label: e.target.value })
-                  }
-                  className="w-36 px-3 py-2 bg-surface rounded-xl border border-border text-sm outline-none"
+          <div className="grid md:grid-cols-2 gap-3">
+            {(about.highlights || []).map((item, idx) => (
+              <div
+                key={idx}
+                className="p-3.5 rounded-md border border-[var(--adm-border)] bg-[var(--adm-bg)] space-y-2.5"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-medium text-[var(--adm-text-muted)]">
+                    Card #{idx + 1}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => removeArrayItem("highlights", idx)}
+                    className="p-1 text-[var(--adm-text-muted)] hover:text-red-400"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <IconPicker
+                  label="Icon"
+                  value={item.icon}
+                  onChange={(val) => updateArrayItem("highlights", idx, { icon: val })}
                 />
                 <input
                   type="text"
-                  placeholder="Value"
-                  value={cf.value}
+                  placeholder="Title"
+                  value={item.title}
                   onChange={(e) =>
-                    updateArrayItem("customFields", idx, { value: e.target.value })
+                    updateArrayItem("highlights", idx, { title: e.target.value })
                   }
-                  className="flex-1 px-3 py-2 bg-surface rounded-xl border border-border text-sm outline-none"
+                  className="admin-input text-xs"
                 />
-                <button
-                  type="button"
-                  onClick={() => removeArrayItem("customFields", idx)}
-                  className="p-2 text-red-400 hover:bg-red-500/10 rounded-lg"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
+                <textarea
+                  rows={2}
+                  placeholder="Description"
+                  value={item.description}
+                  onChange={(e) =>
+                    updateArrayItem("highlights", idx, {
+                      description: e.target.value,
+                    })
+                  }
+                  className="admin-input text-xs resize-none"
+                />
               </div>
             ))}
           </div>
-        </div>
+        </SettingsRow>
+
+        <SettingsRow
+          title="Statistics & Custom Fields"
+          description="Compact numbers and key-value facts displayed below your bio."
+        >
+          <div className="grid md:grid-cols-2 gap-5">
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium">Statistics</span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    addArrayItem("statistics", { label: "Metric", value: "10+" })
+                  }
+                  className="admin-btn-secondary text-xs py-1 px-2"
+                >
+                  <Plus className="w-3 h-3" /> Add
+                </button>
+              </div>
+              {(about.statistics || []).map((st, idx) => (
+                <div key={idx} className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    placeholder="10+"
+                    value={st.value}
+                    onChange={(e) =>
+                      updateArrayItem("statistics", idx, { value: e.target.value })
+                    }
+                    className="admin-input w-24 text-xs"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Label"
+                    value={st.label}
+                    onChange={(e) =>
+                      updateArrayItem("statistics", idx, { label: e.target.value })
+                    }
+                    className="admin-input flex-1 text-xs"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeArrayItem("statistics", idx)}
+                    className="p-1.5 text-[var(--adm-text-muted)] hover:text-red-400"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium">Custom Information Fields</span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    addArrayItem("customFields", { label: "Field", value: "Value" })
+                  }
+                  className="admin-btn-secondary text-xs py-1 px-2"
+                >
+                  <Plus className="w-3 h-3" /> Add
+                </button>
+              </div>
+              {(about.customFields || []).map((cf, idx) => (
+                <div key={idx} className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    placeholder="Label"
+                    value={cf.label}
+                    onChange={(e) =>
+                      updateArrayItem("customFields", idx, { label: e.target.value })
+                    }
+                    className="admin-input w-28 text-xs"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Value"
+                    value={cf.value}
+                    onChange={(e) =>
+                      updateArrayItem("customFields", idx, { value: e.target.value })
+                    }
+                    className="admin-input flex-1 text-xs"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removeArrayItem("customFields", idx)}
+                    className="p-1.5 text-[var(--adm-text-muted)] hover:text-red-400"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </SettingsRow>
       </div>
     </form>
   );

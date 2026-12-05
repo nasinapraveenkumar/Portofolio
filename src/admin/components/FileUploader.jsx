@@ -20,7 +20,7 @@ export const FileUploader = ({
     try {
       const res = await adminApi.uploadDocument(file, value);
       onChange?.(res.data.url, res.data.fileType);
-      toast.success("File uploaded successfully");
+      toast.success("File uploaded");
     } catch (err) {
       toast.error(err.message || "Upload failed");
     } finally {
@@ -43,8 +43,8 @@ export const FileUploader = ({
   const isPdf = fileType === "pdf" || value?.toLowerCase().endsWith(".pdf");
 
   return (
-    <div className="space-y-2">
-      <label className="block text-sm font-medium">{label}</label>
+    <div className="space-y-1.5">
+      <label className="admin-label">{label}</label>
       <input
         ref={inputRef}
         type="file"
@@ -52,41 +52,41 @@ export const FileUploader = ({
         onChange={handleFile}
         className="hidden"
       />
-      <div className="flex flex-wrap items-center gap-3 p-3 rounded-xl border border-border bg-surface">
+      <div className="flex flex-wrap items-center gap-3 p-2.5 rounded-md border border-[var(--adm-border)] bg-[var(--adm-bg)]">
         {value ? (
-          <div className="flex items-center gap-3 flex-1 min-w-0">
+          <div className="flex items-center gap-2.5 flex-1 min-w-0">
             {isPdf ? (
-              <div className="w-10 h-10 rounded-lg bg-primary/15 flex items-center justify-center flex-shrink-0">
-                <FileText className="w-5 h-5 text-primary" />
+              <div className="w-8 h-8 rounded bg-[var(--adm-accent-soft)] flex items-center justify-center flex-shrink-0">
+                <FileText className="w-4 h-4 text-[var(--adm-accent)]" />
               </div>
             ) : (
               <img
                 src={resolveAssetUrl(value)}
                 alt="Preview"
-                className="w-12 h-10 rounded-lg object-cover border border-border flex-shrink-0"
+                className="w-10 h-8 rounded object-cover border border-[var(--adm-border)] flex-shrink-0"
               />
             )}
             <a
               href={resolveAssetUrl(value)}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-primary hover:underline truncate"
+              className="text-xs text-[var(--adm-accent)] hover:underline truncate"
             >
               {value}
             </a>
           </div>
         ) : (
-          <span className="text-xs text-muted-foreground flex-1">
-            No file uploaded
+          <span className="text-xs text-[var(--adm-text-subtle)] flex-1">
+            No file attached
           </span>
         )}
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             disabled={uploading}
             onClick={() => inputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/15 text-primary hover:bg-primary/25 text-xs font-medium"
+            className="admin-btn-secondary text-xs py-1.5 px-2.5"
           >
             {uploading ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -99,7 +99,7 @@ export const FileUploader = ({
             <button
               type="button"
               onClick={handleRemove}
-              className="p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20"
+              className="p-1.5 rounded bg-[var(--adm-danger-soft)] text-red-400 hover:bg-red-500/20"
               title="Remove file"
             >
               <Trash2 className="w-3.5 h-3.5" />

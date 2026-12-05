@@ -30,32 +30,32 @@ export const ToastProvider = ({ children }) => {
   return (
     <ToastContext.Provider value={toast}>
       {children}
-      <div className="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none">
+      <div className="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0">
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`pointer-events-auto flex items-start gap-3 p-4 rounded-2xl glass-strong border shadow-xl animate-fade-in ${
+            className={`pointer-events-auto flex items-start gap-2.5 px-3.5 py-3 rounded-md bg-[var(--adm-panel)] border shadow-lg text-xs ${
               t.type === "success"
                 ? "border-emerald-500/40 text-emerald-300"
                 : t.type === "error"
                 ? "border-red-500/40 text-red-300"
-                : "border-primary/40 text-foreground"
+                : "border-[var(--adm-border-strong)] text-[var(--adm-text)]"
             }`}
           >
             {t.type === "success" ? (
-              <CheckCircle2 className="w-5 h-5 flex-shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 flex-shrink-0 mt-0.5 text-emerald-400" />
             ) : t.type === "error" ? (
-              <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5 text-red-400" />
             ) : (
-              <Info className="w-5 h-5 flex-shrink-0 mt-0.5 text-primary" />
+              <Info className="w-4 h-4 flex-shrink-0 mt-0.5 text-[var(--adm-accent)]" />
             )}
-            <p className="text-sm flex-1 leading-snug">{t.message}</p>
+            <p className="flex-1 leading-snug">{t.message}</p>
             <button
               type="button"
               onClick={() => removeToast(t.id)}
-              className="opacity-70 hover:opacity-100"
+              className="opacity-65 hover:opacity-100"
             >
-              <X className="w-4 h-4" />
+              <X className="w-3.5 h-3.5" />
             </button>
           </div>
         ))}

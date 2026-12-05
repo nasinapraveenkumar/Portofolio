@@ -7,7 +7,7 @@ export const ImageUploader = ({
   label = "Image",
   value = "",
   onChange,
-  aspectClass = "h-40",
+  aspectClass = "h-32",
 }) => {
   const inputRef = useRef(null);
   const [uploading, setUploading] = useState(false);
@@ -20,7 +20,7 @@ export const ImageUploader = ({
     try {
       const res = await adminApi.uploadImage(file, value);
       onChange?.(res.data.url);
-      toast.success("Image uploaded successfully");
+      toast.success("Image uploaded");
     } catch (err) {
       toast.error(err.message || "Image upload failed");
     } finally {
@@ -41,11 +41,11 @@ export const ImageUploader = ({
   };
 
   return (
-    <div className="space-y-2">
-      <label className="block text-sm font-medium">{label}</label>
-      <div className="flex flex-col sm:flex-row gap-3 items-start">
+    <div className="space-y-1.5">
+      <label className="admin-label">{label}</label>
+      <div className="flex flex-col sm:flex-row gap-3 items-start p-3 rounded-md border border-[var(--adm-border)] bg-[var(--adm-bg)]">
         <div
-          className={`relative w-full sm:w-44 ${aspectClass} rounded-xl border border-dashed border-border bg-surface overflow-hidden flex items-center justify-center flex-shrink-0`}
+          className={`relative w-full sm:w-36 ${aspectClass} rounded border border-[var(--adm-border)] bg-[var(--adm-surface)] overflow-hidden flex items-center justify-center flex-shrink-0`}
         >
           {value ? (
             <img
@@ -54,19 +54,19 @@ export const ImageUploader = ({
               className="w-full h-full object-cover"
             />
           ) : (
-            <div className="text-center p-3 text-muted-foreground">
-              <ImagePlus className="w-7 h-7 mx-auto mb-1 opacity-60" />
-              <span className="text-xs">No image</span>
+            <div className="text-center p-2 text-[var(--adm-text-subtle)]">
+              <ImagePlus className="w-5 h-5 mx-auto mb-1" />
+              <span className="text-[11px]">No image</span>
             </div>
           )}
           {uploading && (
             <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-              <Loader2 className="w-6 h-6 animate-spin text-primary" />
+              <Loader2 className="w-5 h-5 animate-spin text-[var(--adm-accent)]" />
             </div>
           )}
         </div>
 
-        <div className="flex-1 w-full space-y-2.5">
+        <div className="flex-1 w-full space-y-2">
           <input
             ref={inputRef}
             type="file"
@@ -79,16 +79,16 @@ export const ImageUploader = ({
               type="button"
               disabled={uploading}
               onClick={() => inputRef.current?.click()}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-primary/15 text-primary hover:bg-primary/25 text-xs font-medium transition-colors"
+              className="admin-btn-secondary text-xs py-1.5 px-3"
             >
               <Upload className="w-3.5 h-3.5" />
-              {value ? "Replace Image" : "Upload Image"}
+              {value ? "Replace" : "Upload file"}
             </button>
             {value && (
               <button
                 type="button"
                 onClick={handleRemove}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-500/10 text-red-400 hover:bg-red-500/20 text-xs font-medium transition-colors"
+                className="admin-btn-danger text-xs py-1.5 px-3"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 Remove
@@ -100,7 +100,7 @@ export const ImageUploader = ({
             value={value || ""}
             onChange={(e) => onChange?.(e.target.value)}
             placeholder="Or paste image URL (/profile-photo.png or https://...)"
-            className="w-full px-3 py-2 bg-surface rounded-xl border border-border text-xs focus:border-primary outline-none"
+            className="admin-input text-xs py-1.5"
           />
         </div>
       </div>

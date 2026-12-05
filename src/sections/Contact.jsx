@@ -6,6 +6,7 @@ import {
   CheckCircle,
   AlertCircle,
   Globe,
+  ArrowUpRight,
 } from "lucide-react";
 import { Button } from "@/components/Button";
 import { useState } from "react";
@@ -61,7 +62,8 @@ export const Contact = ({ profile, socialLinks = [] }) => {
       setSubmitStatus({
         type: "success",
         message:
-          response.message || "Message sent successfully! I'll get back to you soon.",
+          response.message ||
+          "Message sent successfully! I'll get back to you soon.",
       });
       setFormData({ name: "", email: "", subject: "", message: "" });
     } catch (err) {
@@ -75,69 +77,150 @@ export const Contact = ({ profile, socialLinks = [] }) => {
   };
 
   return (
-    <section id="contact" className="py-32 relative overflow-hidden">
-      <div className="absolute top-0 left-0 w-full h-full">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/4 w-64 h-64 bg-highlight/5 rounded-full blur-3xl" />
-      </div>
+    <section
+      id="contact"
+      className="py-24 border-t border-border bg-card/40"
+    >
+      <div className="max-w-6xl mx-auto px-6">
+        <div className="grid lg:grid-cols-[1fr_1.15fr] gap-12 items-start">
+          {/* Left Column: Editorial Intro & Channels */}
+          <div className="space-y-8">
+            <div className="space-y-3">
+              <span className="font-mono-tech text-xs uppercase tracking-widest text-primary">
+                10 / {contact.sectionTag || "Get In Touch"}
+              </span>
+              <h2 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-foreground">
+                {contact.heading || "Let's build"}{" "}
+                <span className="text-muted-foreground font-normal">
+                  {contact.headingAccent || "something great."}
+                </span>
+              </h2>
+              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-md">
+                {contact.description ||
+                  "Have a project in mind? Send me a message and let's discuss how we can work together."}
+              </p>
+            </div>
 
-      <div className="container mx-auto px-6 relative z-10">
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <span className="text-secondary-foreground text-sm font-medium tracking-wider uppercase animate-fade-in">
-            {contact.sectionTag || "Get In Touch"}
-          </span>
-          <h2 className="text-4xl md:text-5xl font-bold mt-4 mb-6 animate-fade-in animation-delay-100 text-secondary-foreground">
-            {contact.heading || "Let's build"}{" "}
-            <span className="font-serif italic font-normal text-white">
-              {contact.headingAccent || "something great."}
-            </span>
-          </h2>
-          <p className="text-muted-foreground animate-fade-in animation-delay-200">
-            {contact.description ||
-              "Have a project in mind? I'd love to hear about it. Send me a message and let's discuss how we can work together."}
-          </p>
-        </div>
-
-        <div className="grid lg:grid-cols-2 gap-12 max-w-5xl mx-auto">
-          <div className="glass p-8 rounded-3xl border border-primary/30 animate-fade-in animation-delay-300">
-            <form className="space-y-5" onSubmit={handleSubmit}>
-              <div>
-                <label htmlFor="contact-name" className="block text-sm font-medium mb-2">
-                  Name
-                </label>
-                <input
-                  id="contact-name"
-                  type="text"
-                  required
-                  placeholder="Your name..."
-                  value={formData.name}
-                  onChange={(e) =>
-                    setFormData({ ...formData, name: e.target.value })
+            {/* Ruled Contact Channels */}
+            <div className="border-t border-border divide-y divide-border">
+              {contactItems.map((item, i) => (
+                <a
+                  key={i}
+                  href={item.href}
+                  target={item.label === "Location" ? "_blank" : undefined}
+                  rel={
+                    item.label === "Location" ? "noopener noreferrer" : undefined
                   }
-                  className="w-full px-4 py-3 bg-surface rounded-xl border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
+                  className="py-4 flex items-center justify-between gap-4 group"
+                >
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <item.icon className="w-4 h-4 text-primary flex-shrink-0" />
+                    <div className="min-w-0">
+                      <div className="font-mono-tech text-[10px] uppercase tracking-wider text-muted-foreground">
+                        {item.label}
+                      </div>
+                      <div className="text-sm font-medium text-foreground truncate group-hover:text-primary transition-colors">
+                        {item.value}
+                      </div>
+                    </div>
+                  </div>
+                  <ArrowUpRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors flex-shrink-0" />
+                </a>
+              ))}
+            </div>
+
+            {visibleSocials.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {visibleSocials.map((social, idx) => {
+                  const Icon = getIconComponent(
+                    social.icon || social.platform,
+                    Globe
+                  );
+                  return (
+                    <a
+                      key={social._id || idx}
+                      href={social.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-border bg-card text-xs text-muted-foreground hover:border-primary hover:text-foreground transition-colors"
+                    >
+                      <Icon className="w-3.5 h-3.5 text-primary" />
+                      <span>{social.label || social.platform}</span>
+                    </a>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Availability Note */}
+            <div className="border border-border bg-card rounded-lg p-5 space-y-2">
+              <div className="flex items-center gap-2">
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    contact.isAvailable !== false ? "bg-primary" : "bg-amber-400"
+                  }`}
                 />
+                <span className="font-mono-tech text-xs uppercase tracking-wider text-foreground">
+                  {contact.availabilityTitle || "Currently Available"}
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                {contact.availabilityDescription ||
+                  "I'm currently open to new opportunities and exciting projects."}
+              </p>
+            </div>
+          </div>
+
+          {/* Right Column: Clean Form */}
+          <div className="border border-border bg-card rounded-lg p-6 sm:p-8">
+            <form className="space-y-4" onSubmit={handleSubmit}>
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    htmlFor="contact-name"
+                    className="block font-mono-tech text-[11px] uppercase tracking-wider text-muted-foreground mb-1.5"
+                  >
+                    Name
+                  </label>
+                  <input
+                    id="contact-name"
+                    type="text"
+                    required
+                    placeholder="Your name"
+                    value={formData.name}
+                    onChange={(e) =>
+                      setFormData({ ...formData, name: e.target.value })
+                    }
+                    className="w-full px-3.5 py-2.5 bg-background rounded-md border border-border text-sm text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="contact-email"
+                    className="block font-mono-tech text-[11px] uppercase tracking-wider text-muted-foreground mb-1.5"
+                  >
+                    Email
+                  </label>
+                  <input
+                    id="contact-email"
+                    type="email"
+                    required
+                    placeholder="you@domain.com"
+                    value={formData.email}
+                    onChange={(e) =>
+                      setFormData({ ...formData, email: e.target.value })
+                    }
+                    className="w-full px-3.5 py-2.5 bg-background rounded-md border border-border text-sm text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none transition-colors"
+                  />
+                </div>
               </div>
 
               <div>
-                <label htmlFor="contact-email" className="block text-sm font-medium mb-2">
-                  Email
-                </label>
-                <input
-                  id="contact-email"
-                  type="email"
-                  required
-                  placeholder="your@email.com"
-                  value={formData.email}
-                  onChange={(e) =>
-                    setFormData({ ...formData, email: e.target.value })
-                  }
-                  className="w-full px-4 py-3 bg-surface rounded-xl border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="contact-subject" className="block text-sm font-medium mb-2">
+                <label
+                  htmlFor="contact-subject"
+                  className="block font-mono-tech text-[11px] uppercase tracking-wider text-muted-foreground mb-1.5"
+                >
                   Subject
                 </label>
                 <input
@@ -148,12 +231,15 @@ export const Contact = ({ profile, socialLinks = [] }) => {
                   onChange={(e) =>
                     setFormData({ ...formData, subject: e.target.value })
                   }
-                  className="w-full px-4 py-3 bg-surface rounded-xl border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
+                  className="w-full px-3.5 py-2.5 bg-background rounded-md border border-border text-sm text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none transition-colors"
                 />
               </div>
 
               <div>
-                <label htmlFor="contact-message" className="block text-sm font-medium mb-2">
+                <label
+                  htmlFor="contact-message"
+                  className="block font-mono-tech text-[11px] uppercase tracking-wider text-muted-foreground mb-1.5"
+                >
                   Message
                 </label>
                 <textarea
@@ -164,8 +250,8 @@ export const Contact = ({ profile, socialLinks = [] }) => {
                   onChange={(e) =>
                     setFormData({ ...formData, message: e.target.value })
                   }
-                  placeholder="Your message..."
-                  className="w-full px-4 py-3 bg-surface rounded-xl border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all resize-none"
+                  placeholder="Tell me about your project or idea..."
+                  className="w-full px-3.5 py-2.5 bg-background rounded-md border border-border text-sm text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none transition-colors resize-none"
                 />
               </div>
 
@@ -180,99 +266,28 @@ export const Contact = ({ profile, socialLinks = [] }) => {
                 ) : (
                   <>
                     Send Message
-                    <Send className="w-5 h-5" />
+                    <Send className="w-4 h-4" />
                   </>
                 )}
               </Button>
 
               {submitStatus.type && (
                 <div
-                  className={`flex items-center gap-3 p-4 rounded-xl ${
+                  className={`flex items-center gap-2.5 p-3.5 rounded-md border text-xs ${
                     submitStatus.type === "success"
-                      ? "bg-green-500/10 border border-green-500/20 text-green-400"
-                      : "bg-red-500/10 border border-red-500/20 text-red-400"
+                      ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
+                      : "bg-red-500/10 border-red-500/30 text-red-300"
                   }`}
                 >
                   {submitStatus.type === "success" ? (
-                    <CheckCircle className="w-5 h-5 flex-shrink-0" />
+                    <CheckCircle className="w-4 h-4 flex-shrink-0" />
                   ) : (
-                    <AlertCircle className="w-5 h-5 flex-shrink-0" />
+                    <AlertCircle className="w-4 h-4 flex-shrink-0" />
                   )}
-                  <p className="text-sm">{submitStatus.message}</p>
+                  <p>{submitStatus.message}</p>
                 </div>
               )}
             </form>
-          </div>
-
-          {/* Contact Info */}
-          <div className="space-y-6 animate-fade-in animation-delay-400">
-            <div className="glass rounded-3xl p-8">
-              <h3 className="text-xl font-semibold mb-6">Contact Information</h3>
-              <div className="space-y-4">
-                {contactItems.map((item, i) => (
-                  <a
-                    key={i}
-                    href={item.href}
-                    target={item.label === "Location" ? "_blank" : undefined}
-                    rel={item.label === "Location" ? "noopener noreferrer" : undefined}
-                    className="flex items-center gap-4 p-4 rounded-xl hover:bg-surface transition-colors group"
-                  >
-                    <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                      <item.icon className="w-5 h-5 text-primary" />
-                    </div>
-                    <div>
-                      <div className="text-sm text-muted-foreground">
-                        {item.label}
-                      </div>
-                      <div className="font-medium break-all">{item.value}</div>
-                    </div>
-                  </a>
-                ))}
-              </div>
-
-              {visibleSocials.length > 0 && (
-                <div className="mt-6 pt-6 border-t border-border">
-                  <div className="text-xs uppercase tracking-wider text-muted-foreground mb-3">
-                    Connect
-                  </div>
-                  <div className="flex flex-wrap gap-3">
-                    {visibleSocials.map((social, idx) => {
-                      const Icon = getIconComponent(social.icon || social.platform, Globe);
-                      return (
-                        <a
-                          key={social._id || idx}
-                          href={social.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl glass hover:bg-primary/10 hover:text-primary text-xs font-medium transition-all"
-                        >
-                          <Icon className="w-4 h-4" />
-                          <span>{social.label || social.platform}</span>
-                        </a>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Availability Card */}
-            <div className="glass rounded-3xl p-8 border border-primary/30">
-              <div className="flex items-center gap-3 mb-4">
-                <span
-                  className={`w-3 h-3 rounded-full animate-pulse ${
-                    contact.isAvailable !== false ? "bg-green-500" : "bg-amber-500"
-                  }`}
-                />
-                <span className="font-medium">
-                  {contact.availabilityTitle || "Currently Available"}
-                </span>
-              </div>
-              <p className="text-muted-foreground text-sm">
-                {contact.availabilityDescription ||
-                  "I'm currently open to new opportunities and exciting projects. Let's talk!"}
-              </p>
-            </div>
           </div>
         </div>
       </div>

@@ -1,8 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { Download, FileText, Loader2, Trash2, Upload } from "lucide-react";
+import {
+  Download,
+  ExternalLink,
+  FileText,
+  Loader2,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import { adminApi, getResumeDownloadUrl, resolveAssetUrl } from "@/services/api";
 import { useToast } from "../components/ToastContext";
 import { ConfirmDialog } from "../components/ConfirmDialog";
+import { PageHeader } from "../components/SettingsLayout";
 
 export const ResumeManager = () => {
   const toast = useToast();
@@ -35,7 +43,7 @@ export const ResumeManager = () => {
     try {
       const res = await adminApi.uploadResume(file);
       setResume(res.data);
-      toast.success("Resume PDF uploaded successfully");
+      toast.success("Resume PDF uploaded");
     } catch (err) {
       toast.error(err.message || "Failed to upload resume");
     } finally {
@@ -61,126 +69,128 @@ export const ResumeManager = () => {
       const res = await adminApi.deleteResume();
       setResume(res.data);
       setConfirmDelete(false);
-      toast.success("Resume removed");
+      toast.success("Resume deleted");
     } catch (err) {
       toast.error(err.message || "Failed to delete resume");
     }
   };
 
   if (loading) {
-    return <div className="glass rounded-2xl p-8 h-64 animate-pulse" />;
+    return <div className="admin-panel h-64 animate-pulse" />;
   }
 
   const hasFile = Boolean(resume?.fileUrl);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold">Resume Management</h2>
-          <p className="text-xs text-muted-foreground">
-            Upload, replace, preview, and control public download access for your PDF resume.
-          </p>
-        </div>
+    <div className="space-y-5">
+      <input
+        ref={fileRef}
+        type="file"
+        accept=".pdf,application/pdf"
+        onChange={handleUpload}
+        className="hidden"
+      />
 
-        <input
-          ref={fileRef}
-          type="file"
-          accept=".pdf,application/pdf"
-          onChange={handleUpload}
-          className="hidden"
-        />
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            disabled={uploading}
-            onClick={() => fileRef.current?.click()}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 disabled:opacity-50"
-          >
-            {uploading ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Upload className="w-4 h-4" />
-            )}
-            {hasFile ? "Replace Resume PDF" : "Upload Resume PDF"}
-          </button>
-          {hasFile && (
+      <PageHeader
+        title="Resume PDF"
+        description="Upload, replace, preview, and manage public download access for your CV."
+        actions={
+          <>
             <button
               type="button"
-              onClick={() => setConfirmDelete(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-red-500/15 text-red-400 hover:bg-red-500/25 text-sm font-medium"
+              disabled={uploading}
+              onClick={() => fileRef.current?.click()}
+              className="admin-btn-primary"
             >
-              <Trash2 className="w-4 h-4" /> Delete
+              {uploading ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Upload className="w-3.5 h-3.5" />
+              )}
+              {hasFile ? "Replace PDF" : "Upload PDF"}
             </button>
-          )}
-        </div>
-      </div>
+            {hasFile && (
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(true)}
+                className="admin-btn-danger"
+              >
+                <Trash2 className="w-3.5 h-3.5" /> Delete
+              </button>
+            )}
+          </>
+        }
+      />
 
       {hasFile ? (
-        <div className="space-y-4">
-          <div className="glass rounded-2xl p-5 border border-border flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5">
-              <div className="w-12 h-12 rounded-xl bg-primary/15 flex items-center justify-center">
-                <FileText className="w-6 h-6 text-primary" />
+        <div className="admin-panel overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[var(--adm-border)] bg-[var(--adm-surface)] flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded bg-[var(--adm-accent-soft)] flex items-center justify-center">
+                <FileText className="w-4 h-4 text-[var(--adm-accent)]" />
               </div>
               <div>
-                <h3 className="font-semibold">{resume.fileName || "Resume.pdf"}</h3>
-                <p className="text-xs text-muted-foreground">
-                  {resume.fileSize ? `${(resume.fileSize / 1024).toFixed(1)} KB` : ""}{" "}
+                <div className="text-sm font-medium text-[var(--adm-text)]">
+                  {resume.fileName || "Resume.pdf"}
+                </div>
+                <div className="text-[11px] text-[var(--adm-text-muted)] tabular-nums">
+                  {resume.fileSize ? `${(resume.fileSize / 1024).toFixed(1)} KB` : ""}
                   {resume.lastUpdatedAt
-                    ? `· Last updated ${new Date(resume.lastUpdatedAt).toLocaleString()}`
+                    ? ` · Updated ${new Date(resume.lastUpdatedAt).toLocaleString()}`
                     : ""}
-                </p>
+                </div>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4">
-              <label className="inline-flex items-center gap-2 text-sm">
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="inline-flex items-center gap-2 text-xs text-[var(--adm-text)] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={resume.downloadEnabled !== false}
                   onChange={(e) => toggleDownload(e.target.checked)}
+                  className="accent-[#C6FF4D]"
                 />
-                Public Download Enabled
+                Public download enabled
               </label>
 
               <a
                 href={getResumeDownloadUrl()}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl glass hover:border-primary/40 text-xs font-medium"
+                className="admin-btn-secondary text-xs py-1.5 px-3"
               >
-                <Download className="w-4 h-4 text-primary" />
-                Download PDF
+                <Download className="w-3.5 h-3.5" /> Download
               </a>
-            </div>
-          </div>
 
-          <div className="glass rounded-2xl overflow-hidden border border-border">
-            <div className="px-5 py-3 border-b border-border flex items-center justify-between text-xs font-medium text-muted-foreground">
-              <span>Resume PDF Preview</span>
               <a
                 href={resolveAssetUrl(resume.fileUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-primary hover:underline"
+                className="admin-btn-secondary text-xs py-1.5 px-3"
               >
-                Open PDF in New Tab
+                <ExternalLink className="w-3.5 h-3.5" /> Open in tab
               </a>
             </div>
-            <iframe
-              src={resolveAssetUrl(resume.fileUrl)}
-              title="Resume PDF Preview"
-              className="w-full h-[560px] bg-white"
-            />
           </div>
+
+          <iframe
+            src={resolveAssetUrl(resume.fileUrl)}
+            title="Resume PDF Preview"
+            className="w-full h-[580px] bg-white"
+          />
         </div>
       ) : (
-        <div className="glass rounded-2xl p-12 border border-dashed border-border text-center space-y-3">
-          <FileText className="w-12 h-12 text-muted-foreground mx-auto opacity-60" />
-          <h3 className="font-semibold">No Resume Uploaded</h3>
-          <p className="text-sm text-muted-foreground max-w-md mx-auto">
-            Upload a PDF resume so visitors can preview and download your CV directly from your portfolio Hero section.
+        <div className="admin-panel p-12 text-center space-y-3">
+          <FileText className="w-8 h-8 text-[var(--adm-text-subtle)] mx-auto" />
+          <h3 className="text-sm font-semibold">No resume PDF uploaded</h3>
+          <p className="text-xs text-[var(--adm-text-muted)] max-w-md mx-auto">
+            Upload a PDF resume so visitors can preview and download your CV directly from your Hero section.
           </p>
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            className="admin-btn-secondary mt-1"
+          >
+            <Upload className="w-3.5 h-3.5" /> Upload PDF resume
+          </button>
         </div>
       )}
 

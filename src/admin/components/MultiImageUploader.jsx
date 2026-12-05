@@ -44,19 +44,19 @@ export const MultiImageUploader = ({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <label className="block text-sm font-medium">{label}</label>
+        <label className="admin-label mb-0">{label}</label>
         <button
           type="button"
           disabled={uploading}
           onClick={() => inputRef.current?.click()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/15 text-primary hover:bg-primary/25 text-xs font-medium"
+          className="admin-btn-secondary text-xs py-1 px-2.5"
         >
           {uploading ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
           ) : (
             <Plus className="w-3.5 h-3.5" />
           )}
-          Add Images
+          Add images
         </button>
       </div>
 
@@ -70,11 +70,11 @@ export const MultiImageUploader = ({
       />
 
       {values && values.length > 0 ? (
-        <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+        <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
           {values.map((url, idx) => (
             <div
               key={`${url}-${idx}`}
-              className="relative group aspect-video rounded-xl overflow-hidden border border-border bg-surface"
+              className="relative group aspect-video rounded overflow-hidden border border-[var(--adm-border)] bg-[var(--adm-surface)]"
             >
               <img
                 src={resolveAssetUrl(url)}
@@ -84,18 +84,16 @@ export const MultiImageUploader = ({
               <button
                 type="button"
                 onClick={() => removeAt(idx)}
-                className="absolute top-1.5 right-1.5 p-1 rounded-full bg-black/70 text-white opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-500"
+                className="absolute top-1 right-1 p-1 rounded bg-black/75 text-white opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600"
                 title="Remove image"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-3 h-3" />
               </button>
             </div>
           ))}
         </div>
       ) : (
-        <p className="text-xs text-muted-foreground">
-          No additional gallery images uploaded yet.
-        </p>
+        <p className="admin-help">No gallery images uploaded.</p>
       )}
     </div>
   );

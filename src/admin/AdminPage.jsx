@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "./admin.css";
 import { AdminAuthProvider, useAdminAuth } from "./AdminAuthContext";
 import { ToastProvider } from "./components/ToastContext";
 import { AdminLoginPage } from "./AdminLoginPage";
@@ -33,9 +34,9 @@ const AdminWorkspace = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-3">
-        <div className="w-10 h-10 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-        <p className="text-xs text-muted-foreground">Checking admin session...</p>
+      <div className="admin-shell min-h-screen flex flex-col items-center justify-center gap-3">
+        <div className="w-6 h-6 rounded-full border-2 border-[var(--adm-accent)] border-t-transparent animate-spin" />
+        <p className="text-xs text-[var(--adm-text-muted)]">Verifying session…</p>
       </div>
     );
   }
@@ -66,7 +67,12 @@ const AdminWorkspace = () => {
     if (COLLECTION_RESOURCES.has(activeTab)) {
       return <CollectionManager resource={activeTab} />;
     }
-    return <OverviewTab onNavigate={(tab) => setActiveTab(tab)} onOpenPreview={() => setPreviewOpen(true)} />;
+    return (
+      <OverviewTab
+        onNavigate={(tab) => setActiveTab(tab)}
+        onOpenPreview={() => setPreviewOpen(true)}
+      />
+    );
   };
 
   return (
@@ -83,10 +89,12 @@ const AdminWorkspace = () => {
 
 export const AdminPage = () => {
   return (
-    <ToastProvider>
-      <AdminAuthProvider>
-        <AdminWorkspace />
-      </AdminAuthProvider>
-    </ToastProvider>
+    <div className="admin-shell min-h-screen">
+      <ToastProvider>
+        <AdminAuthProvider>
+          <AdminWorkspace />
+        </AdminAuthProvider>
+      </ToastProvider>
+    </div>
   );
 };

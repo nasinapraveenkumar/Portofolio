@@ -6,48 +6,44 @@ export const Education = ({ education = [] }) => {
   if (education.length === 0) return null;
 
   return (
-    <section id="education" className="py-28 relative overflow-hidden">
-      <div className="absolute top-1/2 right-1/4 w-80 h-80 bg-primary/5 rounded-full blur-3xl -translate-y-1/2" />
-      <div className="container mx-auto px-6 relative z-10">
-        <div className="max-w-3xl mb-14">
-          <span className="text-secondary-foreground text-sm font-medium tracking-wider uppercase animate-fade-in">
-            Academic Background
+    <section id="education" className="py-24 border-t border-border bg-background">
+      <div className="max-w-6xl mx-auto px-6">
+        <div className="max-w-2xl space-y-3 mb-14">
+          <span className="font-mono-tech text-xs uppercase tracking-widest text-primary">
+            05 / Academic Background
           </span>
-          <h2 className="text-4xl md:text-5xl font-bold mt-4 mb-6 animate-fade-in animation-delay-100 text-secondary-foreground">
+          <h2 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-foreground">
             Education &amp;{" "}
-            <span className="font-serif italic font-normal text-white">
+            <span className="text-muted-foreground font-normal">
               foundations.
             </span>
           </h2>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-6">
+        {/* Swiss Bordered Grid */}
+        <div className="grid md:grid-cols-2 border border-border rounded-lg overflow-hidden bg-card divide-y md:divide-y-0 md:divide-x divide-border">
           {education.map((edu, idx) => (
-            <div
-              key={edu._id || idx}
-              className="glass p-6 rounded-2xl border border-primary/20 hover:border-primary/50 transition-all duration-300 animate-fade-in"
-              style={{ animationDelay: `${(idx + 1) * 100}ms` }}
-            >
+            <div key={edu._id || idx} className="p-6 sm:p-8 flex flex-col gap-4">
               <div className="flex items-start justify-between gap-4">
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-3.5">
                   {edu.institutionLogo ? (
                     <img
                       src={resolveAssetUrl(edu.institutionLogo)}
                       alt={edu.institutionName}
-                      className="w-12 h-12 rounded-xl object-cover border border-border flex-shrink-0"
+                      className="w-11 h-11 rounded-md object-cover border border-border flex-shrink-0"
                     />
                   ) : (
-                    <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
-                      <GraduationCap className="w-6 h-6 text-primary" />
+                    <div className="w-11 h-11 rounded-md bg-surface border border-border flex items-center justify-center flex-shrink-0">
+                      <GraduationCap className="w-5 h-5 text-primary" />
                     </div>
                   )}
                   <div>
-                    <span className="text-xs font-medium text-primary">
+                    <span className="font-mono-tech text-xs text-primary">
                       {edu.startYear} — {edu.endYear || "Present"}
                     </span>
-                    <h3 className="text-xl font-semibold mt-0.5">
+                    <h3 className="font-display text-lg sm:text-xl font-semibold text-foreground mt-0.5">
                       {edu.degree}
-                      {edu.branch ? ` in ${edu.branch}` : ""}
+                      {edu.branch ? ` · ${edu.branch}` : ""}
                     </h3>
                     <p className="text-sm text-muted-foreground">
                       {edu.institutionName}
@@ -56,14 +52,14 @@ export const Education = ({ education = [] }) => {
                 </div>
 
                 {edu.grade && (
-                  <span className="px-3 py-1 rounded-full bg-surface text-xs font-semibold text-primary border border-primary/30 flex-shrink-0">
+                  <span className="font-mono-tech px-2.5 py-1 rounded bg-surface border border-border text-xs font-medium text-primary flex-shrink-0">
                     {edu.grade}
                   </span>
                 )}
               </div>
 
               {edu.description && (
-                <div className="text-sm text-muted-foreground mt-4">
+                <div className="text-sm text-muted-foreground leading-relaxed">
                   <RichTextContent html={edu.description} />
                 </div>
               )}

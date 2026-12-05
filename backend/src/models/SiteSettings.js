@@ -48,11 +48,11 @@ const siteSettingsSchema = new mongoose.Schema(
     },
     appearance: {
       theme: { type: String, enum: ["dark", "light"], default: "dark" },
-      primaryColor: { type: String, default: "#20b2a6" },
-      secondaryColor: { type: String, default: "#1f2830" },
-      accentColor: { type: String, default: "#f5a623" },
+      primaryColor: { type: String, default: "#C6FF4D" },
+      secondaryColor: { type: String, default: "#121519" },
+      accentColor: { type: String, default: "#C6FF4D" },
       fontFamily: { type: String, default: "Inter" },
-      serifFont: { type: String, default: "Playfair Display" },
+      serifFont: { type: String, default: "Space Grotesk" },
       backgroundStyle: {
         type: String,
         enum: ["particles", "grid", "gradient", "minimal"],

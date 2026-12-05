@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Save } from "lucide-react";
 import { adminApi } from "@/services/api";
 import { useToast } from "../components/ToastContext";
+import { PageHeader, SettingsRow } from "../components/SettingsLayout";
 
 export const ContactInfoManager = () => {
   const toast = useToast();
@@ -37,144 +38,155 @@ export const ContactInfoManager = () => {
   };
 
   if (loading || !contact) {
-    return <div className="glass rounded-2xl p-8 h-64 animate-pulse" />;
+    return <div className="admin-panel h-64 animate-pulse" />;
   }
 
   return (
-    <form onSubmit={handleSave} className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold">Contact Information</h2>
-          <p className="text-xs text-muted-foreground">
-            Manage public contact details, location link, and availability card.
-          </p>
-        </div>
-        <button
-          type="submit"
-          disabled={saving}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 disabled:opacity-50"
+    <form onSubmit={handleSave}>
+      <PageHeader
+        title="Contact Information"
+        description="Manage public email, phone, location link, and availability notice."
+        actions={
+          <button type="submit" disabled={saving} className="admin-btn-primary">
+            <Save className="w-3.5 h-3.5" />
+            {saving ? "Saving…" : "Save contact info"}
+          </button>
+        }
+      />
+
+      <div>
+        <SettingsRow
+          title="Section Copy"
+          description="Header and subtitle displayed above the public contact form."
         >
-          <Save className="w-4 h-4" />
-          {saving ? "Saving..." : "Save Contact Info"}
-        </button>
-      </div>
-
-      <div className="glass rounded-2xl p-6 border border-border space-y-5">
-        <div className="grid md:grid-cols-3 gap-4">
-          <div>
-            <label className="block text-sm font-medium mb-1.5">Section Tag</label>
-            <input
-              type="text"
-              value={contact.sectionTag || ""}
-              onChange={(e) => setContact({ ...contact, sectionTag: e.target.value })}
-              className="w-full px-3.5 py-2.5 bg-surface rounded-xl border border-border text-sm outline-none focus:border-primary"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1.5">Heading</label>
-            <input
-              type="text"
-              value={contact.heading || ""}
-              onChange={(e) => setContact({ ...contact, heading: e.target.value })}
-              className="w-full px-3.5 py-2.5 bg-surface rounded-xl border border-border text-sm outline-none focus:border-primary"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1.5">Heading Accent</label>
-            <input
-              type="text"
-              value={contact.headingAccent || ""}
-              onChange={(e) => setContact({ ...contact, headingAccent: e.target.value })}
-              className="w-full px-3.5 py-2.5 bg-surface rounded-xl border border-border text-sm outline-none focus:border-primary"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium mb-1.5">Contact Description</label>
-          <textarea
-            rows={2}
-            value={contact.description || ""}
-            onChange={(e) => setContact({ ...contact, description: e.target.value })}
-            className="w-full px-3.5 py-2.5 bg-surface rounded-xl border border-border text-sm outline-none focus:border-primary resize-none"
-          />
-        </div>
-
-        <div className="grid md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium mb-1.5">Email Address</label>
-            <input
-              type="email"
-              value={contact.email || ""}
-              onChange={(e) => setContact({ ...contact, email: e.target.value })}
-              className="w-full px-3.5 py-2.5 bg-surface rounded-xl border border-border text-sm outline-none focus:border-primary"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1.5">Phone Number</label>
-            <input
-              type="text"
-              value={contact.phone || ""}
-              onChange={(e) => setContact({ ...contact, phone: e.target.value })}
-              className="w-full px-3.5 py-2.5 bg-surface rounded-xl border border-border text-sm outline-none focus:border-primary"
-            />
-          </div>
-        </div>
-
-        <div className="grid md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium mb-1.5">Location</label>
-            <input
-              type="text"
-              value={contact.location || ""}
-              onChange={(e) => setContact({ ...contact, location: e.target.value })}
-              className="w-full px-3.5 py-2.5 bg-surface rounded-xl border border-border text-sm outline-none focus:border-primary"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1.5">Google Maps / Location URL</label>
-            <input
-              type="url"
-              value={contact.locationUrl || ""}
-              onChange={(e) => setContact({ ...contact, locationUrl: e.target.value })}
-              className="w-full px-3.5 py-2.5 bg-surface rounded-xl border border-border text-sm outline-none focus:border-primary"
-            />
-          </div>
-        </div>
-
-        <div className="p-4 rounded-xl bg-surface/60 border border-border space-y-3">
-          <div className="flex items-center justify-between">
-            <h4 className="text-sm font-semibold">Availability Card</h4>
-            <label className="inline-flex items-center gap-2 text-xs">
+          <div className="grid md:grid-cols-3 gap-3">
+            <div>
+              <label className="admin-label">Section Tag</label>
               <input
-                type="checkbox"
-                checked={contact.isAvailable !== false}
-                onChange={(e) =>
-                  setContact({ ...contact, isAvailable: e.target.checked })
-                }
+                type="text"
+                value={contact.sectionTag || ""}
+                onChange={(e) => setContact({ ...contact, sectionTag: e.target.value })}
+                className="admin-input"
               />
-              Currently Available
-            </label>
+            </div>
+            <div>
+              <label className="admin-label">Heading</label>
+              <input
+                type="text"
+                value={contact.heading || ""}
+                onChange={(e) => setContact({ ...contact, heading: e.target.value })}
+                className="admin-input"
+              />
+            </div>
+            <div>
+              <label className="admin-label">Heading Accent</label>
+              <input
+                type="text"
+                value={contact.headingAccent || ""}
+                onChange={(e) =>
+                  setContact({ ...contact, headingAccent: e.target.value })
+                }
+                className="admin-input"
+              />
+            </div>
           </div>
-          <input
-            type="text"
-            placeholder="Availability Title"
-            value={contact.availabilityTitle || ""}
-            onChange={(e) =>
-              setContact({ ...contact, availabilityTitle: e.target.value })
-            }
-            className="w-full px-3 py-2 bg-surface rounded-xl border border-border text-sm outline-none"
-          />
-          <textarea
-            rows={2}
-            placeholder="Availability description..."
-            value={contact.availabilityDescription || ""}
-            onChange={(e) =>
-              setContact({ ...contact, availabilityDescription: e.target.value })
-            }
-            className="w-full px-3 py-2 bg-surface rounded-xl border border-border text-sm outline-none resize-none"
-          />
-        </div>
+
+          <div>
+            <label className="admin-label">Intro Description</label>
+            <textarea
+              rows={2}
+              value={contact.description || ""}
+              onChange={(e) => setContact({ ...contact, description: e.target.value })}
+              className="admin-input resize-none"
+            />
+          </div>
+        </SettingsRow>
+
+        <SettingsRow
+          title="Direct Contact Channels"
+          description="Public contact links displayed alongside the contact form."
+        >
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <label className="admin-label">Email Address</label>
+              <input
+                type="email"
+                value={contact.email || ""}
+                onChange={(e) => setContact({ ...contact, email: e.target.value })}
+                className="admin-input"
+              />
+            </div>
+            <div>
+              <label className="admin-label">Phone Number</label>
+              <input
+                type="text"
+                value={contact.phone || ""}
+                onChange={(e) => setContact({ ...contact, phone: e.target.value })}
+                className="admin-input"
+              />
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <label className="admin-label">Location</label>
+              <input
+                type="text"
+                value={contact.location || ""}
+                onChange={(e) => setContact({ ...contact, location: e.target.value })}
+                className="admin-input"
+              />
+            </div>
+            <div>
+              <label className="admin-label">Google Maps / Location URL</label>
+              <input
+                type="url"
+                value={contact.locationUrl || ""}
+                onChange={(e) => setContact({ ...contact, locationUrl: e.target.value })}
+                className="admin-input"
+              />
+            </div>
+          </div>
+        </SettingsRow>
+
+        <SettingsRow
+          title="Availability Card"
+          description="Let visitors know whether you are open for roles or freelance work."
+        >
+          <label className="inline-flex items-center gap-2 text-xs text-[var(--adm-text)] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={contact.isAvailable !== false}
+              onChange={(e) =>
+                setContact({ ...contact, isAvailable: e.target.checked })
+              }
+              className="accent-[#C6FF4D]"
+            />
+            Currently available for opportunities
+          </label>
+          <div>
+            <label className="admin-label">Card Heading</label>
+            <input
+              type="text"
+              value={contact.availabilityTitle || ""}
+              onChange={(e) =>
+                setContact({ ...contact, availabilityTitle: e.target.value })
+              }
+              className="admin-input"
+            />
+          </div>
+          <div>
+            <label className="admin-label">Availability Message</label>
+            <textarea
+              rows={2}
+              value={contact.availabilityDescription || ""}
+              onChange={(e) =>
+                setContact({ ...contact, availabilityDescription: e.target.value })
+              }
+              className="admin-input resize-none"
+            />
+          </div>
+        </SettingsRow>
       </div>
     </form>
   );

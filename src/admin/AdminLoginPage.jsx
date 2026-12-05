@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertCircle, ArrowLeft, Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
-import { Button } from "@/components/Button";
+import { AlertCircle, ArrowLeft, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { useAdminAuth } from "./AdminAuthContext";
 import { useToast } from "./components/ToastContext";
 
@@ -26,7 +25,7 @@ export const AdminLoginPage = () => {
     setSubmitting(true);
     try {
       await login({ email: email.trim(), password });
-      toast.success("Welcome back! Signed in to Admin Dashboard.");
+      toast.success("Signed in to Admin Console");
     } catch (err) {
       setError(err.message || "Authentication failed");
     } finally {
@@ -35,48 +34,42 @@ export const AdminLoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground relative flex items-center justify-center p-6 overflow-hidden">
-      {/* Ambient Theme Glows */}
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-highlight/10 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="w-full max-w-md relative z-10 space-y-6 animate-fade-in">
-        <div className="flex items-center justify-between">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Portfolio
-          </Link>
-          <span className="text-xl font-bold tracking-tight">
-            NPK<span className="text-primary">.</span>
-          </span>
+    <div className="min-h-screen bg-[var(--adm-bg)] text-[var(--adm-text)] flex flex-col justify-between p-6">
+      <div className="max-w-md w-full mx-auto pt-4 flex items-center justify-between">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--adm-text-muted)] hover:text-[var(--adm-text)] transition-colors"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          Back to portfolio
+        </Link>
+        <div className="flex items-center gap-2 text-xs font-medium text-[var(--adm-text-muted)]">
+          <span className="w-2 h-2 rounded-full bg-[var(--adm-accent)]" />
+          <span>NPK Console</span>
         </div>
+      </div>
 
-        <div className="glass-strong rounded-3xl p-8 border border-primary/30 glow-border space-y-6">
-          <div className="text-center space-y-2">
-            <div className="w-14 h-14 rounded-2xl bg-primary/15 border border-primary/30 flex items-center justify-center mx-auto">
-              <ShieldCheck className="w-7 h-7 text-primary" />
+      <div className="w-full max-w-[390px] mx-auto my-auto py-10">
+        <div className="admin-panel p-7 space-y-6">
+          <div className="space-y-1.5">
+            <div className="w-9 h-9 rounded-md bg-[var(--adm-accent-soft)] border border-[var(--adm-accent)]/30 flex items-center justify-center mb-3">
+              <Lock className="w-4 h-4 text-[var(--adm-accent)]" />
             </div>
-            <h1 className="text-2xl font-bold pt-2">
-              Private Admin{" "}
-              <span className="font-serif italic font-normal text-primary">
-                Portal
-              </span>
+            <h1 className="text-xl font-semibold tracking-tight">
+              Sign in to Admin
             </h1>
-            <p className="text-sm text-muted-foreground">
-              Sign in with your administrator credentials to manage your dynamic portfolio.
+            <p className="text-xs text-[var(--adm-text-muted)] leading-relaxed">
+              Enter your administrator credentials to manage portfolio content, inbox messages, and site settings.
             </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label htmlFor="admin-email" className="block text-sm font-medium mb-1.5">
-                Admin Email
+              <label htmlFor="admin-email" className="admin-label">
+                Email address
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-[var(--adm-text-subtle)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id="admin-email"
                   type="email"
@@ -84,18 +77,18 @@ export const AdminLoginPage = () => {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@domain.com"
-                  className="w-full pl-10 pr-4 py-3 bg-surface rounded-xl border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none text-sm transition-all"
+                  placeholder="name@domain.com"
+                  className="admin-input pl-9"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="admin-password" className="block text-sm font-medium mb-1.5">
+              <label htmlFor="admin-password" className="admin-label">
                 Password
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-[var(--adm-text-subtle)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id="admin-password"
                   type={showPassword ? "text" : "password"}
@@ -103,37 +96,47 @@ export const AdminLoginPage = () => {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
-                  className="w-full pl-10 pr-11 py-3 bg-surface rounded-xl border border-border focus:border-primary focus:ring-1 focus:ring-primary outline-none text-sm transition-all"
+                  placeholder="••••••••••••"
+                  className="admin-input pl-9 pr-10"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[var(--adm-text-muted)] hover:text-[var(--adm-text)]"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
                 </button>
               </div>
             </div>
 
             {error && (
-              <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-xs">
+              <div className="flex items-start gap-2 p-3 rounded-md bg-[var(--adm-danger-soft)] border border-red-500/25 text-red-300 text-xs">
                 <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
                 <span>{error}</span>
               </div>
             )}
 
-            <Button type="submit" size="lg" className="w-full" disabled={submitting}>
-              {submitting ? "Verifying..." : "Sign In to Dashboard"}
-            </Button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="admin-btn-primary w-full py-2.5 text-sm"
+            >
+              {submitting ? "Signing in…" : "Sign in"}
+            </button>
           </form>
-
-          <p className="text-[11px] text-center text-muted-foreground">
-            Protected by HTTP-only session cookies, bcrypt hashing, and rate limiting.
-          </p>
         </div>
+
+        <p className="text-[11px] text-center text-[var(--adm-text-subtle)] mt-4">
+          Private console · Protected by HTTP-only session cookies
+        </p>
       </div>
+
+      <div className="h-4" />
     </div>
   );
 };
