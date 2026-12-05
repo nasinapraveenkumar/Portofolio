@@ -69,11 +69,9 @@ export const PortfolioPage = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground gap-3">
-        <div className="w-7 h-7 rounded-full border-2 border-primary border-t-transparent animate-spin" />
-        <p className="font-mono-tech text-xs text-muted-foreground">
-          Loading portfolio...
-        </p>
+      <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground gap-4">
+        <div className="w-12 h-12 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+        <p className="text-sm text-muted-foreground">Loading portfolio...</p>
       </div>
     );
   }
@@ -81,17 +79,15 @@ export const PortfolioPage = () => {
   if (error && !portfolio) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background text-foreground p-6">
-        <div className="border border-border bg-card rounded-lg p-8 max-w-md w-full text-center space-y-4">
-          <AlertCircle className="w-8 h-8 text-red-400 mx-auto" />
-          <h2 className="font-display text-lg font-semibold">
-            Could not load portfolio
-          </h2>
-          <p className="text-xs text-muted-foreground">{error}</p>
+        <div className="glass rounded-3xl p-8 max-w-md w-full text-center space-y-4 border border-border">
+          <AlertCircle className="w-10 h-10 text-red-400 mx-auto" />
+          <h2 className="text-xl font-bold">Could not load portfolio</h2>
+          <p className="text-sm text-muted-foreground">{error}</p>
           <button
             onClick={fetchPortfolio}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-primary text-primary-foreground text-xs font-semibold hover:brightness-105"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90"
           >
-            <RefreshCw className="w-3.5 h-3.5" />
+            <RefreshCw className="w-4 h-4" />
             Retry
           </button>
         </div>
@@ -136,9 +132,7 @@ export const PortfolioPage = () => {
       case "education":
         return <Education key="education" education={education} />;
       case "certifications":
-        return (
-          <Certifications key="certifications" certifications={certifications} />
-        );
+        return <Certifications key="certifications" certifications={certifications} />;
       case "achievements":
         return <Achievements key="achievements" achievements={achievements} />;
       case "services":
@@ -159,15 +153,15 @@ export const PortfolioPage = () => {
   };
 
   return (
-    <div className="min-h-screen overflow-x-hidden portfolio-light-aware bg-background text-foreground">
+    <div className="min-h-screen overflow-x-hidden portfolio-light-aware">
       <Navbar profile={profile} settings={settings} />
       <main>{orderedSections.map((sec) => renderSection(sec.key))}</main>
       <Footer settings={settings} socialLinks={socialLinks} />
 
       {isPreview && (
-        <div className="fixed bottom-4 right-4 z-50 bg-card border border-primary/60 rounded-md px-3.5 py-2 flex items-center gap-2 font-mono-tech text-xs text-foreground shadow-lg">
-          <Eye className="w-3.5 h-3.5 text-primary" />
-          <span>Preview Mode (Drafts Visible)</span>
+        <div className="fixed bottom-4 right-4 z-50 glass-strong border border-primary/40 rounded-full px-4 py-2 flex items-center gap-2 text-xs font-medium shadow-xl">
+          <Eye className="w-4 h-4 text-primary" />
+          <span>Admin Preview Mode (Drafts Visible)</span>
         </div>
       )}
     </div>

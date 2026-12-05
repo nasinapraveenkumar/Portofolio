@@ -58,52 +58,42 @@ export const applySiteSettings = (settings) => {
 
   if (appearance) {
     const root = document.documentElement;
-    // Upgrade legacy default #20b2a6 to the new Premium Dark System #C6FF4D unless customized
-    const resolvedPrimary =
-      !appearance.primaryColor || appearance.primaryColor.toLowerCase() === "#20b2a6"
-        ? "#C6FF4D"
-        : appearance.primaryColor;
-    const resolvedAccent =
-      !appearance.accentColor || appearance.accentColor.toLowerCase() === "#f5a623"
-        ? "#C6FF4D"
-        : appearance.accentColor;
-
-    root.style.setProperty("--color-primary", resolvedPrimary);
-    root.style.setProperty("--color-secondary-foreground", resolvedPrimary);
-    root.style.setProperty("--color-highlight", resolvedAccent);
+    if (appearance.primaryColor) {
+      root.style.setProperty("--color-primary", appearance.primaryColor);
+      root.style.setProperty("--color-secondary-foreground", appearance.primaryColor);
+    }
+    if (appearance.secondaryColor) {
+      root.style.setProperty("--color-secondary", appearance.secondaryColor);
+    }
+    if (appearance.accentColor) {
+      root.style.setProperty("--color-highlight", appearance.accentColor);
+    }
 
     if (appearance.theme === "light") {
       root.setAttribute("data-theme", "light");
-      root.style.setProperty("--color-background", "#f6f7f5");
-      root.style.setProperty("--color-foreground", "#0b0d0f");
-      root.style.setProperty("--color-primary-foreground", "#0b0d0f");
+      root.style.setProperty("--color-background", "#f4f7f9");
+      root.style.setProperty("--color-foreground", "#0f172a");
       root.style.setProperty("--color-card", "#ffffff");
-      root.style.setProperty("--color-secondary", "#eef0ed");
-      root.style.setProperty("--color-surface", "#f0f2ef");
-      root.style.setProperty("--color-muted", "#e4e7e2");
-      root.style.setProperty("--color-muted-foreground", "#525a65");
-      root.style.setProperty("--color-border", "#d4d9df");
+      root.style.setProperty("--color-surface", "#ffffff");
+      root.style.setProperty("--color-muted", "#e2e8f0");
+      root.style.setProperty("--color-muted-foreground", "#475569");
+      root.style.setProperty("--color-border", "#cbd5e1");
     } else {
       root.setAttribute("data-theme", "dark");
-      root.style.setProperty("--color-background", "#0B0D0F");
-      root.style.setProperty("--color-foreground", "#F5F5F0");
-      root.style.setProperty("--color-primary-foreground", "#0B0D0F");
-      root.style.setProperty("--color-card", "#121519");
-      root.style.setProperty("--color-secondary", "#121519");
-      root.style.setProperty("--color-surface", "#171B20");
-      root.style.setProperty("--color-muted", "#171B20");
-      root.style.setProperty("--color-muted-foreground", "#9299A2");
-      root.style.setProperty("--color-border", "#292E35");
+      root.style.setProperty("--color-background", "#0f1418");
+      root.style.setProperty("--color-foreground", "#f0f2f5");
+      root.style.setProperty("--color-card", "#141a1f");
+      root.style.setProperty("--color-surface", "#1a2329");
+      root.style.setProperty("--color-muted", "#252e37");
+      root.style.setProperty("--color-muted-foreground", "#7a8491");
+      root.style.setProperty("--color-border", "#242b32");
     }
 
     if (appearance.fontFamily) {
       document.body.style.fontFamily = `"${appearance.fontFamily}", sans-serif`;
     }
     if (appearance.serifFont) {
-      root.style.setProperty(
-        "--font-serif-custom",
-        `"${appearance.serifFont}", sans-serif`
-      );
+      root.style.setProperty("--font-serif-custom", `"${appearance.serifFont}", serif`);
     }
 
     if (appearance.animationsEnabled === false) {
