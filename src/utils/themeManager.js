@@ -97,8 +97,9 @@ export const applySiteSettings = (settings) => {
   if (appearance) {
     const root = document.documentElement;
     const rawPrimary = appearance.primaryColor?.trim().toLowerCase();
+    const legacyPrimarySet = new Set(["#20b2a6", "#23d1c3", "#26c4b8"]);
     const effectivePrimary =
-      !rawPrimary || rawPrimary === "#20b2a6"
+      !rawPrimary || legacyPrimarySet.has(rawPrimary)
         ? "#e4e4e7"
         : appearance.primaryColor;
     const rawSecondary = appearance.secondaryColor?.trim().toLowerCase();
@@ -107,8 +108,9 @@ export const applySiteSettings = (settings) => {
         ? "#181a1f"
         : appearance.secondaryColor;
     const rawAccent = appearance.accentColor?.trim().toLowerCase();
+    const legacyAccentSet = new Set(["#f5a623", "#f5ab32"]);
     const effectiveAccent =
-      !rawAccent || rawAccent === "#f5a623"
+      !rawAccent || legacyAccentSet.has(rawAccent)
         ? "#d4d4d8"
         : appearance.accentColor;
 

@@ -42,6 +42,7 @@ export const createApp = () => {
     "http://localhost:5173",
     "http://localhost:5174",
     "https://praveenkumar-ten.vercel.app",
+    "https://praveen-eight-blush.vercel.app",
     process.env.RENDER_EXTERNAL_URL,
     process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}` : "",
     process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "",
