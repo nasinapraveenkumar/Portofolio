@@ -1,8 +1,8 @@
 import { ChevronLeft, ChevronRight, Quote, Star } from "lucide-react";
-import { useState } from "react";
-import { resolveAssetUrl } from "@/services/api";
+import { memo, useCallback, useState } from "react";
+import { OptimizedImage } from "@/components/OptimizedImage";
 
-export const Testimonials = ({ testimonials = [] }) => {
+export const Testimonials = memo(function Testimonials({ testimonials = [] }) {
   const [activeIdx, setActiveIdx] = useState(0);
 
   if (testimonials.length === 0) return null;
@@ -10,15 +10,15 @@ export const Testimonials = ({ testimonials = [] }) => {
   const safeIdx = activeIdx >= testimonials.length ? 0 : activeIdx;
   const current = testimonials[safeIdx];
 
-  const next = () => {
+  const next = useCallback(() => {
     setActiveIdx((prev) => (prev + 1) % testimonials.length);
-  };
+  }, [testimonials.length]);
 
-  const previous = () => {
+  const previous = useCallback(() => {
     setActiveIdx(
       (prev) => (prev - 1 + testimonials.length) % testimonials.length
     );
-  };
+  }, [testimonials.length]);
 
   return (
     <section id="testimonials" className="py-32 relative overflow-hidden">
@@ -79,9 +79,11 @@ export const Testimonials = ({ testimonials = [] }) => {
 
               <div className="flex items-center gap-4">
                 {current.profileImage ? (
-                  <img
-                    src={resolveAssetUrl(current.profileImage)}
+                  <OptimizedImage
+                    src={current.profileImage}
                     alt={current.personName}
+                    width={56}
+                    height={56}
                     className="w-14 h-14 rounded-full object-cover ring-2 ring-primary/20"
                   />
                 ) : (
@@ -139,4 +141,4 @@ export const Testimonials = ({ testimonials = [] }) => {
       </div>
     </section>
   );
-};
+});

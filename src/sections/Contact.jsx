@@ -8,11 +8,11 @@ import {
   Globe,
 } from "lucide-react";
 import { Button } from "@/components/Button";
-import { useState } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
 import { publicApi } from "@/services/api";
 import { getIconComponent } from "@/utils/iconMap";
 
-export const Contact = ({ profile, socialLinks = [] }) => {
+export const Contact = memo(function Contact({ profile, socialLinks = [] }) {
   const contact = profile?.contact || {};
   const [formData, setFormData] = useState({
     name: "",
@@ -26,32 +26,37 @@ export const Contact = ({ profile, socialLinks = [] }) => {
     message: "",
   });
 
-  const contactItems = [
-    contact.email && {
-      icon: Mail,
-      label: "Email",
-      value: contact.email,
-      href: `mailto:${contact.email}`,
-    },
-    contact.phone && {
-      icon: Phone,
-      label: "Phone",
-      value: contact.phone,
-      href: `tel:${contact.phone.replace(/\s+/g, "")}`,
-    },
-    contact.location && {
-      icon: MapPin,
-      label: "Location",
-      value: contact.location,
-      href: contact.locationUrl || "#",
-    },
-  ].filter(Boolean);
-
-  const visibleSocials = socialLinks.filter(
-    (s) => s.isVisible !== false && s.showInContact !== false
+  const contactItems = useMemo(
+    () =>
+      [
+        contact.email && {
+          icon: Mail,
+          label: "Email",
+          value: contact.email,
+          href: `mailto:${contact.email}`,
+        },
+        contact.phone && {
+          icon: Phone,
+          label: "Phone",
+          value: contact.phone,
+          href: `tel:${contact.phone.replace(/\s+/g, "")}`,
+        },
+        contact.location && {
+          icon: MapPin,
+          label: "Location",
+          value: contact.location,
+          href: contact.locationUrl || "#",
+        },
+      ].filter(Boolean),
+    [contact.email, contact.location, contact.locationUrl, contact.phone]
   );
 
-  const handleSubmit = async (e) => {
+  const visibleSocials = useMemo(
+    () => socialLinks.filter((s) => s.isVisible !== false && s.showInContact !== false),
+    [socialLinks]
+  );
+
+  const handleSubmit = useCallback(async (e) => {
     e.preventDefault();
     setIsLoading(true);
     setSubmitStatus({ type: null, message: "" });
@@ -72,7 +77,7 @@ export const Contact = ({ profile, socialLinks = [] }) => {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [formData]);
 
   return (
     <section id="contact" className="py-32 relative overflow-hidden">
@@ -278,4 +283,4 @@ export const Contact = ({ profile, socialLinks = [] }) => {
       </div>
     </section>
   );
-};
+});

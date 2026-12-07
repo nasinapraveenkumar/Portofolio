@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import { Award, ExternalLink, FileText, X } from "lucide-react";
+import { OptimizedImage } from "@/components/OptimizedImage";
 import { resolveAssetUrl } from "@/services/api";
 
-export const Certifications = ({ certifications = [] }) => {
+export const Certifications = memo(function Certifications({ certifications = [] }) {
   const [previewCert, setPreviewCert] = useState(null);
 
   if (certifications.length === 0) return null;
@@ -111,9 +112,10 @@ export const Certifications = ({ certifications = [] }) => {
                   className="w-full h-[70vh] rounded-lg bg-white"
                 />
               ) : (
-                <img
-                  src={resolveAssetUrl(previewCert.certificateFile)}
+                <OptimizedImage
+                  src={previewCert.certificateFile}
                   alt={previewCert.name}
+                  loading="eager"
                   className="max-h-[70vh] rounded-lg object-contain"
                 />
               )}
@@ -123,4 +125,4 @@ export const Certifications = ({ certifications = [] }) => {
       )}
     </section>
   );
-};
+});

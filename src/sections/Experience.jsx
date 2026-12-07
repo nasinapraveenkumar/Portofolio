@@ -1,9 +1,21 @@
-import { MapPin } from "lucide-react";
+import { memo, useState } from "react";
+import { ChevronDown, ChevronUp, MapPin } from "lucide-react";
+import { AnimatedBorderButton } from "@/components/AnimatedBorderButton";
 import { RichTextContent } from "@/components/RichTextContent";
-import { resolveAssetUrl } from "@/services/api";
+import { OptimizedImage } from "@/components/OptimizedImage";
 
-export const Experience = ({ experience = [] }) => {
+const INITIAL_VISIBLE_EXPERIENCE = 3;
+
+export const Experience = memo(function Experience({ experience = [] }) {
+  const [showAll, setShowAll] = useState(false);
+
   if (experience.length === 0) return null;
+
+  const hasMore = experience.length > INITIAL_VISIBLE_EXPERIENCE;
+  const visibleExperiences =
+    showAll || !hasMore
+      ? experience
+      : experience.slice(0, INITIAL_VISIBLE_EXPERIENCE);
 
   return (
     <section id="experience" className="py-32 relative overflow-hidden">
@@ -44,11 +56,11 @@ export const Experience = ({ experience = [] }) => {
 
         {/* Timeline */}
         <div className="relative">
-          <div className="timeline-glow absolute left-0 md:left-1/2 top-0 bottom-0 w-[2px] bg-gradient-to-b from-primary/70 via-primary/30 to-transparent md:-translate-x-1/2 shadow-[0_0_25px_rgba(32,178,166,0.8)]" />
+          <div className="timeline-glow absolute left-0 md:left-1/2 top-0 bottom-0 w-[2px] bg-gradient-to-b from-primary/70 via-primary/30 to-transparent md:-translate-x-1/2 shadow-[0_0_20px_rgba(228,228,231,0.35)]" />
 
           {/* Experience Items */}
           <div className="space-y-12">
-            {experience.map((exp, idx) => {
+            {visibleExperiences.map((exp, idx) => {
               const period = `${exp.startDate || ""}${
                 exp.currentlyWorking
                   ? " — Present"
@@ -99,9 +111,11 @@ export const Experience = ({ experience = [] }) => {
                         }`}
                       >
                         {exp.companyLogo && (
-                          <img
-                            src={resolveAssetUrl(exp.companyLogo)}
+                          <OptimizedImage
+                            src={exp.companyLogo}
                             alt={exp.companyName}
+                            width={40}
+                            height={40}
                             className="w-10 h-10 rounded-lg object-cover border border-border flex-shrink-0"
                           />
                         )}
@@ -161,7 +175,22 @@ export const Experience = ({ experience = [] }) => {
             })}
           </div>
         </div>
+
+        {hasMore && (
+          <div className="text-center mt-12">
+            <AnimatedBorderButton onClick={() => setShowAll((prev) => !prev)}>
+              {showAll
+                ? "Show Fewer Experiences"
+                : `View All Experiences (${experience.length})`}
+              {showAll ? (
+                <ChevronUp className="w-4 h-4" />
+              ) : (
+                <ChevronDown className="w-4 h-4" />
+              )}
+            </AnimatedBorderButton>
+          </div>
+        )}
       </div>
     </section>
   );
-};
+});

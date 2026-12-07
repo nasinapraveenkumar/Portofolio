@@ -39,6 +39,9 @@ export const createApp = () => {
 
   const allowedOrigins = [
     ...(process.env.CLIENT_URL || "http://localhost:5173").split(","),
+    "http://localhost:5173",
+    "http://localhost:5174",
+    "https://praveenkumar-ten.vercel.app",
     process.env.RENDER_EXTERNAL_URL,
     process.env.RAILWAY_PUBLIC_DOMAIN ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}` : "",
     process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "",
@@ -86,6 +89,7 @@ export const createApp = () => {
       next();
     },
     express.static(UPLOADS_ROOT, {
+      maxAge: "30d",
       setHeaders: (res) => {
         res.setHeader("X-Content-Type-Options", "nosniff");
       },
@@ -113,6 +117,7 @@ export const createApp = () => {
           ? asset.data
           : Buffer.from(asset.data.buffer || asset.data);
         res.setHeader("Content-Type", asset.mimeType || "application/octet-stream");
+        res.setHeader("Cache-Control", "public, max-age=2592000");
         res.setHeader("X-Content-Type-Options", "nosniff");
         res.setHeader("Content-Length", rawBuf.length);
         return res.send(rawBuf);
@@ -140,11 +145,24 @@ export const createApp = () => {
   // Optional production single-server frontend serving
   if (process.env.SERVE_FRONTEND === "true") {
     const distDir = path.resolve(__dirname, "../../dist");
-    app.use(express.static(distDir));
+    app.use(
+      express.static(distDir, {
+        setHeaders: (res, filePath) => {
+          if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+            res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+          } else if (/\.(webp|png|jpe?g|svg|woff2?)$/i.test(filePath)) {
+            res.setHeader("Cache-Control", "public, max-age=2592000, stale-while-revalidate=86400");
+          } else {
+            res.setHeader("Cache-Control", "no-cache");
+          }
+        },
+      })
+    );
     app.get("*", (req, res, next) => {
       if (req.path.startsWith("/api") || req.path.startsWith("/uploads")) {
         return next();
       }
+      res.setHeader("Cache-Control", "no-cache");
       res.sendFile(path.join(distDir, "index.html"));
     });
   }

@@ -14,6 +14,7 @@ import { deleteUploadedFile, persistUploadedAsset } from "../utils/fileHelper.js
 import { logActivity } from "../utils/activityLogger.js";
 import { RESOURCE_CONFIGS } from "../services/resourceConfig.js";
 import { extractTextFromBuffer, parseResumeText } from "../services/resumeParserService.js";
+import { invalidatePortfolioCache } from "../utils/portfolioCache.js";
 
 export const parseUploadedResume = asyncHandler(async (req, res) => {
   let rawText = "";
@@ -181,6 +182,7 @@ export const applyReviewedResumeImport = asyncHandler(async (req, res) => {
   await importCollection("education", education, null);
   await importCollection("certifications", certifications, "name");
   await importCollection("achievements", achievements, "title");
+  invalidatePortfolioCache();
 
   await logActivity({
     action: "create",

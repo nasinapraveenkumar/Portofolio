@@ -55,7 +55,7 @@ adminSchema.methods.toSafeJSON = function () {
 };
 
 adminSchema.statics.hashPassword = async function (plainPassword) {
-  const salt = await bcrypt.genSalt(12);
+  const salt = await bcrypt.genSalt(10);
   return bcrypt.hash(plainPassword, salt);
 };
 

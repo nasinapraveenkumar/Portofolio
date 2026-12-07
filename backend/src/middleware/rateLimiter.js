@@ -4,7 +4,7 @@ const isTest = process.env.NODE_ENV === "test";
 
 export const loginRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: isTest ? 100 : 10,
+  max: isTest ? 100 : 25,
   standardHeaders: true,
   legacyHeaders: false,
   message: {

@@ -13,6 +13,27 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  build: {
+    target: "es2020",
+    cssCodeSplit: true,
+    sourcemap: false,
+    chunkSizeWarningLimit: 500,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (
+            id.includes("node_modules") &&
+            (id.includes("react-dom") ||
+              id.includes("react-router") ||
+              id.includes("/react/") ||
+              id.includes("\\react\\"))
+          ) {
+            return "react-vendor";
+          }
+        },
+      },
+    },
+  },
   server: {
     proxy: {
       "/api": {

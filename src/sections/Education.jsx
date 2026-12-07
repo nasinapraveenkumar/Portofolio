@@ -1,8 +1,9 @@
+import { memo } from "react";
 import { GraduationCap } from "lucide-react";
 import { RichTextContent } from "@/components/RichTextContent";
-import { resolveAssetUrl } from "@/services/api";
+import { OptimizedImage } from "@/components/OptimizedImage";
 
-export const Education = ({ education = [] }) => {
+export const Education = memo(function Education({ education = [] }) {
   if (education.length === 0) return null;
 
   return (
@@ -31,9 +32,11 @@ export const Education = ({ education = [] }) => {
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-4">
                   {edu.institutionLogo ? (
-                    <img
-                      src={resolveAssetUrl(edu.institutionLogo)}
+                    <OptimizedImage
+                      src={edu.institutionLogo}
                       alt={edu.institutionName}
+                      width={48}
+                      height={48}
                       className="w-12 h-12 rounded-xl object-cover border border-border flex-shrink-0"
                     />
                   ) : (
@@ -73,4 +76,4 @@ export const Education = ({ education = [] }) => {
       </div>
     </section>
   );
-};
+});

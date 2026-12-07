@@ -1,32 +1,40 @@
 import { Button } from "@/components/Button";
 import { Menu, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
 
-export const Navbar = ({ profile, settings }) => {
+export const Navbar = memo(function Navbar({ profile, settings }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
   const brandText = profile?.hero?.brandLogoText || "NPK";
   const ctaButton = profile?.hero?.primaryButton || { text: "Contact Me", link: "#contact" };
-  const navLinks = (settings?.navigationLinks || [
-    { href: "#about", label: "About", enabled: true },
-    { href: "#projects", label: "Projects", enabled: true },
-    { href: "#experience", label: "Experience", enabled: true },
-    { href: "#testimonials", label: "Testimonials", enabled: true },
-  ])
-    .filter((l) => l.enabled !== false)
-    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const navLinks = useMemo(
+    () =>
+      (
+        settings?.navigationLinks || [
+          { href: "#about", label: "About", enabled: true },
+          { href: "#projects", label: "Projects", enabled: true },
+          { href: "#experience", label: "Experience", enabled: true },
+          { href: "#testimonials", label: "Testimonials", enabled: true },
+        ]
+      )
+        .filter((l) => l.enabled !== false)
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
+    [settings?.navigationLinks]
+  );
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
+      const scrolled = window.scrollY > 50;
+      setIsScrolled((prev) => (prev === scrolled ? prev : scrolled));
     };
 
-    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const handleCtaClick = () => {
+  const handleCtaClick = useCallback(() => {
     const target = ctaButton.link || "#contact";
     if (target.startsWith("#")) {
       const el = document.querySelector(target);
@@ -35,7 +43,7 @@ export const Navbar = ({ profile, settings }) => {
       window.open(target, "_blank", "noopener,noreferrer");
     }
     setIsMobileMenuOpen(false);
-  };
+  }, [ctaButton.link]);
 
   return (
     <header
@@ -107,4 +115,4 @@ export const Navbar = ({ profile, settings }) => {
       )}
     </header>
   );
-};
+});

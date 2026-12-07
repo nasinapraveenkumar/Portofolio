@@ -2,6 +2,7 @@ import { AppError } from "../utils/AppError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { logActivity } from "../utils/activityLogger.js";
 import { deleteUploadedFile } from "../utils/fileHelper.js";
+import { invalidatePortfolioCache } from "../utils/portfolioCache.js";
 
 const extractFilesList = (doc, fileFields) => {
   const urls = [];
@@ -81,6 +82,7 @@ export const createCrudHandlers = (config) => {
     }
 
     const created = await Model.create(payload);
+    invalidatePortfolioCache();
     await logActivity({
       action: "create",
       entityType: label,
@@ -109,6 +111,7 @@ export const createCrudHandlers = (config) => {
       new: true,
       runValidators: true,
     });
+    invalidatePortfolioCache();
 
     const newFiles = new Set(extractFilesList(updated, fileFields));
     for (const oldFile of oldFiles) {
@@ -140,6 +143,7 @@ export const createCrudHandlers = (config) => {
 
     const filesToDelete = extractFilesList(existing, fileFields);
     await existing.deleteOne();
+    invalidatePortfolioCache();
 
     for (const fileUrl of filesToDelete) {
       await deleteUploadedFile(fileUrl);
@@ -177,6 +181,7 @@ export const createCrudHandlers = (config) => {
 
     existing.status = nextStatus;
     await existing.save();
+    invalidatePortfolioCache();
 
     await logActivity({
       action: nextStatus === "published" ? "publish" : "unpublish",
@@ -207,6 +212,7 @@ export const createCrudHandlers = (config) => {
     }));
 
     await Model.bulkWrite(bulkOps);
+    invalidatePortfolioCache();
 
     await logActivity({
       action: "reorder",

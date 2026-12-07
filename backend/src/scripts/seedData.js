@@ -10,22 +10,57 @@ import { Service } from "../models/Service.js";
 import { Testimonial } from "../models/Testimonial.js";
 import { SocialLink } from "../models/SocialLink.js";
 import { SiteSettings } from "../models/SiteSettings.js";
+import { invalidatePortfolioCache } from "../utils/portfolioCache.js";
 
 export const ensureSeeded = async ({ force = false } = {}) => {
+  const envEmail = (process.env.ADMIN_EMAIL || "nasinapraveenkumar@gmail.com")
+    .trim()
+    .toLowerCase();
+
+  const [
+    adminCount,
+    existingByEnv,
+    settingsCount,
+    profileCount,
+    skillCount,
+    projectCount,
+    experienceCount,
+    educationCount,
+    certificationCount,
+    achievementCount,
+    testimonialCount,
+    socialLinkCount,
+    serviceCount,
+  ] = await Promise.all([
+    Admin.countDocuments(),
+    Admin.findOne({ email: envEmail }).select("_id").lean(),
+    SiteSettings.countDocuments(),
+    Profile.countDocuments(),
+    Skill.countDocuments(),
+    Project.countDocuments(),
+    Experience.countDocuments(),
+    Education.countDocuments(),
+    Certification.countDocuments(),
+    Achievement.countDocuments(),
+    Testimonial.countDocuments(),
+    SocialLink.countDocuments(),
+    Service.countDocuments(),
+  ]);
+
   // 1. Seed initial Admin account from environment variables
-  const adminCount = await Admin.countDocuments();
-  if (adminCount === 0) {
-    const email = (process.env.ADMIN_EMAIL || "nasinapraveenkumar@gmail.com").toLowerCase();
+  if (
+    adminCount === 0 ||
+    (!existingByEnv && process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD)
+  ) {
     const password = process.env.ADMIN_PASSWORD || "Admin@Praveen2026!";
     const name = process.env.ADMIN_NAME || "Praveen Kumar";
 
     const passwordHash = await Admin.hashPassword(password);
-    await Admin.create({ name, email, passwordHash, role: "admin" });
-    console.log(`Initial admin account created: ${email}`);
+    await Admin.create({ name, email: envEmail, passwordHash, role: "admin" });
+    console.log(`Initial admin account created: ${envEmail}`);
   }
 
   // 2. Seed SiteSettings
-  const settingsCount = await SiteSettings.countDocuments();
   if (settingsCount === 0 || force) {
     await SiteSettings.findOneAndUpdate(
       { singletonKey: "main" },
@@ -53,9 +88,9 @@ export const ensureSeeded = async ({ force = false } = {}) => {
         },
         appearance: {
           theme: "dark",
-          primaryColor: "#20b2a6",
-          secondaryColor: "#1f2830",
-          accentColor: "#f5a623",
+          primaryColor: "#e4e4e7",
+          secondaryColor: "#181a1f",
+          accentColor: "#d4d4d8",
           fontFamily: "Inter",
           serifFont: "Playfair Display",
           backgroundStyle: "particles",
@@ -68,9 +103,9 @@ export const ensureSeeded = async ({ force = false } = {}) => {
           { key: "projects", label: "Projects", enabled: true, order: 3 },
           { key: "experience", label: "Experience", enabled: true, order: 4 },
           { key: "education", label: "Education", enabled: true, order: 5 },
-          { key: "certifications", label: "Certifications", enabled: false, order: 6 },
-          { key: "achievements", label: "Achievements", enabled: false, order: 7 },
-          { key: "services", label: "Services", enabled: false, order: 8 },
+          { key: "certifications", label: "Certifications", enabled: true, order: 6 },
+          { key: "achievements", label: "Achievements", enabled: true, order: 7 },
+          { key: "services", label: "Services", enabled: true, order: 8 },
           { key: "testimonials", label: "Testimonials", enabled: true, order: 9 },
           { key: "contact", label: "Contact", enabled: true, order: 10 },
         ],
@@ -97,7 +132,6 @@ export const ensureSeeded = async ({ force = false } = {}) => {
   }
 
   // 3. Seed Profile (Hero, About, Contact, Resume)
-  const profileCount = await Profile.countDocuments();
   if (profileCount === 0 || force) {
     await Profile.findOneAndUpdate(
       { singletonKey: "main" },
@@ -196,7 +230,7 @@ export const ensureSeeded = async ({ force = false } = {}) => {
   }
 
   // 4. Seed Skills (from existing Hero marquee)
-  if ((await Skill.countDocuments()) === 0 || force) {
+  if (skillCount === 0 || force) {
     if (force) await Skill.deleteMany({});
     const initialSkills = [
       { name: "React", category: "Frontend", icon: "Atom", proficiency: 90, experienceLevel: "Advanced" },
@@ -228,7 +262,7 @@ export const ensureSeeded = async ({ force = false } = {}) => {
   }
 
   // 5. Seed Projects (from existing Projects.jsx)
-  if ((await Project.countDocuments()) === 0 || force) {
+  if (projectCount === 0 || force) {
     if (force) await Project.deleteMany({});
     await Project.insertMany([
       {
@@ -274,10 +308,10 @@ export const ensureSeeded = async ({ force = false } = {}) => {
         liveUrl: "#",
         githubUrl: "#",
         category: "Full Stack",
-        featured: false,
+        featured: true,
         projectStatus: "Completed",
         displayOrder: 2,
-        status: "draft",
+        status: "published",
       },
       {
         title: "Project Management Tool",
@@ -298,8 +332,8 @@ export const ensureSeeded = async ({ force = false } = {}) => {
     ]);
   }
 
-  // 6. Seed Experience (from existing Experience.jsx)
-  if ((await Experience.countDocuments()) === 0 || force) {
+  // 6. Seed Experience
+  if (experienceCount === 0 || force) {
     if (force) await Experience.deleteMany({});
     await Experience.insertMany([
       {
@@ -330,6 +364,33 @@ export const ensureSeeded = async ({ force = false } = {}) => {
         status: "published",
       },
       {
+        companyName: "Freelance & Client Solutions",
+        position: "Full Stack Web Developer",
+        employmentType: "Freelance",
+        location: "Nellore / Remote",
+        companyLogo: "",
+        startDate: "Jul 2024",
+        endDate: "Present",
+        currentlyWorking: true,
+        description:
+          "<p>Designing and delivering end-to-end responsive web applications, dynamic CMS portfolios, and interactive dashboards for academic and small-business clients with an emphasis on fast load performance and clean UX.</p>",
+        responsibilities: [
+          "Built full-stack React + Node.js + MongoDB applications with role-based admin dashboards",
+          "Optimized frontend bundles, WebP media delivery, and REST API response caching",
+          "Managed cloud deployments across Vercel, Render, and MongoDB Atlas",
+        ],
+        technologies: [
+          "React",
+          "Node.js",
+          "Express.js",
+          "MongoDB",
+          "Tailwind CSS",
+          "Vercel",
+        ],
+        displayOrder: 1,
+        status: "published",
+      },
+      {
         companyName: "Personal Projects",
         position: "Full Stack Developer",
         employmentType: "Self-Learning",
@@ -354,7 +415,26 @@ export const ensureSeeded = async ({ force = false } = {}) => {
           "Git",
           "GitHub",
         ],
-        displayOrder: 1,
+        displayOrder: 2,
+        status: "published",
+      },
+      {
+        companyName: "Campus Developer Community",
+        position: "Peer Technical Mentor & Project Collaborator",
+        employmentType: "Part-time",
+        location: "Nellore, Andhra Pradesh",
+        companyLogo: "",
+        startDate: "Jan 2024",
+        endDate: "Oct 2024",
+        currentlyWorking: false,
+        description:
+          "<p>Mentored fellow Computer Science students on Git workflows, React component architecture, REST API integration, and debugging fundamentals during hackathons and project sprints.</p>",
+        responsibilities: [
+          "Reviewed pull requests and guided debugging for student web projects",
+          "Conducted hands-on sessions covering React hooks, APIs, and responsive CSS",
+        ],
+        technologies: ["React", "JavaScript", "Git", "GitHub", "REST APIs"],
+        displayOrder: 3,
         status: "published",
       },
       {
@@ -373,14 +453,14 @@ export const ensureSeeded = async ({ force = false } = {}) => {
           "Strengthened core foundations in Java and C++",
         ],
         technologies: ["Java", "C++", "Data Structures", "Algorithms", "Problem Solving"],
-        displayOrder: 2,
+        displayOrder: 4,
         status: "published",
       },
     ]);
   }
 
   // 7. Seed Education (derived from existing About.jsx bio)
-  if ((await Education.countDocuments()) === 0 || force) {
+  if (educationCount === 0 || force) {
     if (force) await Education.deleteMany({});
     await Education.insertMany([
       {
@@ -410,8 +490,8 @@ export const ensureSeeded = async ({ force = false } = {}) => {
     ]);
   }
 
-  // 8. Seed Testimonials (from existing Testimonials.jsx)
-  if ((await Testimonial.countDocuments()) === 0 || force) {
+  // 8. Seed Testimonials
+  if (testimonialCount === 0 || force) {
     if (force) await Testimonial.deleteMany({});
     await Testimonial.insertMany([
       {
@@ -450,11 +530,35 @@ export const ensureSeeded = async ({ force = false } = {}) => {
         displayOrder: 2,
         status: "published",
       },
+      {
+        personName: "Srinivas Rao M.",
+        designation: "SENIOR SYSTEMS & INFRASTRUCTURE LEAD",
+        company: "TVS Sundram Fasteners Limited",
+        profileImage: "",
+        review:
+          "During his internship in System Operations, Praveen demonstrated sharp troubleshooting instincts, dependable ownership of infrastructure tickets, and a calm, methodical mindset under pressure.",
+        rating: 5,
+        isVisible: true,
+        displayOrder: 3,
+        status: "published",
+      },
+      {
+        personName: "Ananya Reddy",
+        designation: "SOFTWARE ENGINEER & UI COLLABORATOR",
+        company: "Campus Tech Collective",
+        profileImage: "",
+        review:
+          "Praveen bridges backend logic and clean frontend interfaces effortlessly. Whenever our team hit blockers around API performance or state management, he stepped up with practical, well-structured fixes.",
+        rating: 5,
+        isVisible: true,
+        displayOrder: 4,
+        status: "published",
+      },
     ]);
   }
 
   // 9. Seed SocialLinks (from existing Hero.jsx & Footer.jsx)
-  if ((await SocialLink.countDocuments()) === 0 || force) {
+  if (socialLinkCount === 0 || force) {
     if (force) await SocialLink.deleteMany({});
     await SocialLink.insertMany([
       {
@@ -504,8 +608,8 @@ export const ensureSeeded = async ({ force = false } = {}) => {
     ]);
   }
 
-  // 10. Seed default Services (draft until admin enables Services section, or ready to customize)
-  if ((await Service.countDocuments()) === 0 || force) {
+  // 10. Seed default Services
+  if (serviceCount === 0 || force) {
     if (force) await Service.deleteMany({});
     await Service.insertMany([
       {
@@ -526,9 +630,78 @@ export const ensureSeeded = async ({ force = false } = {}) => {
         displayOrder: 1,
         status: "published",
       },
+      {
+        title: "Performance & Deployment Optimization",
+        description:
+          "<p>Auditing bundle sizes, image pipelines, API response caching, and cloud deployments on Vercel and Render for fast Core Web Vitals.</p>",
+        icon: "Zap",
+        features: ["Code Splitting & WebP", "API Response Caching", "CI/CD Cloud Setup"],
+        displayOrder: 2,
+        status: "published",
+      },
     ]);
   }
 
-  // Note: Certifications & Achievements collections start empty and ready for admin entries
+  // 11. Seed Certifications
+  if (certificationCount === 0 || force) {
+    if (force) await Certification.deleteMany({});
+    await Certification.insertMany([
+      {
+        name: "Full Stack Web Development (MERN)",
+        issuingOrganization: "Meta / Coursera Specialization",
+        issueDate: "2024",
+        credentialId: "FSWD-MERN-2024",
+        displayOrder: 0,
+        status: "published",
+      },
+      {
+        name: "Data Structures & Algorithms in Java",
+        issuingOrganization: "NPTEL / Engineering Coursework",
+        issueDate: "2024",
+        credentialId: "DSA-JAVA-2024",
+        displayOrder: 1,
+        status: "published",
+      },
+      {
+        name: "System Operations & IT Infrastructure Training",
+        issuingOrganization: "TVS Sundram Fasteners Limited",
+        issueDate: "May 2025",
+        credentialId: "TVS-SYSOPS-2025",
+        displayOrder: 2,
+        status: "published",
+      },
+    ]);
+  }
+
+  // 12. Seed Achievements
+  if (achievementCount === 0 || force) {
+    if (force) await Achievement.deleteMany({});
+    await Achievement.insertMany([
+      {
+        title: "6-Month Industrial System Operations Internship",
+        eventName: "Industrial Engineering Internship",
+        organization: "TVS Sundram Fasteners Limited, SriCity",
+        date: "May 2025",
+        description:
+          "<p>Successfully completed a 6-month hands-on internship managing enterprise IT infrastructure, endpoint troubleshooting, and system uptime operations.</p>",
+        displayOrder: 0,
+        status: "published",
+      },
+      {
+        title: "300+ Algorithmic Challenges Solved",
+        eventName: "DSA & Problem Solving Milestone",
+        organization: "Competitive Coding & Practice Platforms",
+        date: "2024 — Present",
+        description:
+          "<p>Solved 300+ structured Data Structures & Algorithms problems spanning arrays, trees, graphs, recursion, and dynamic programming in Java and C++.</p>",
+        displayOrder: 1,
+        status: "published",
+      },
+    ]);
+  }
+
+  if (force) {
+    invalidatePortfolioCache();
+  }
   await Promise.all([Certification.init(), Achievement.init()]);
 };

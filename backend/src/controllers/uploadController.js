@@ -3,6 +3,7 @@ import { AppError } from "../utils/AppError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { deleteUploadedFile, persistUploadedAsset } from "../utils/fileHelper.js";
 import { logActivity } from "../utils/activityLogger.js";
+import { invalidatePortfolioCache } from "../utils/portfolioCache.js";
 
 export const handleSingleImageUpload = asyncHandler(async (req, res) => {
   if (!req.file) {
@@ -152,6 +153,7 @@ export const handleResumeUpload = asyncHandler(async (req, res) => {
     downloadEnabled: profile.resume?.downloadEnabled ?? true,
   };
   await profile.save();
+  invalidatePortfolioCache();
 
   await logActivity({
     action: "upload",
@@ -187,6 +189,7 @@ export const deleteResume = asyncHandler(async (req, res) => {
     downloadEnabled: false,
   };
   await profile.save();
+  invalidatePortfolioCache();
 
   await logActivity({
     action: "delete",

@@ -77,14 +77,16 @@ describe("Portfolio Backend Security, Auth, Public APIs, and Admin CRUD", () => 
     const publicRes = await request(app).get("/api/public/portfolio");
     assert.equal(publicRes.status, 200);
     assert.equal(publicRes.body.data.profile.hero.fullName, "Praveen Kumar");
-    assert.equal(publicRes.body.data.projects.length, 2); // 2 published, 2 draft
+    assert.equal(publicRes.body.data.projects.length, 3); // 3 published, 1 draft
     assert.equal(publicRes.body.data.skills.length, 18);
-    assert.equal(publicRes.body.data.experience.length, 3);
-    assert.equal(publicRes.body.data.testimonials.length, 3);
+    assert.equal(publicRes.body.data.experience.length, 5);
+    assert.equal(publicRes.body.data.testimonials.length, 5);
+    assert.equal(publicRes.body.data.certifications.length, 3);
+    assert.equal(publicRes.body.data.achievements.length, 2);
 
     // Unauthenticated preview=true must NOT expose drafts
     const unauthPreview = await request(app).get("/api/public/portfolio?preview=true");
-    assert.equal(unauthPreview.body.data.projects.length, 2);
+    assert.equal(unauthPreview.body.data.projects.length, 3);
 
     // Authenticated admin preview=true DOES expose drafts
     const authPreview = await agent.get("/api/public/portfolio?preview=true");

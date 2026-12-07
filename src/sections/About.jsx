@@ -1,9 +1,10 @@
+import { memo } from "react";
 import { Code2 } from "lucide-react";
 import { RichTextContent } from "@/components/RichTextContent";
+import { OptimizedImage } from "@/components/OptimizedImage";
 import { getIconComponent } from "@/utils/iconMap";
-import { resolveAssetUrl } from "@/services/api";
 
-export const About = ({ profile }) => {
+export const About = memo(function About({ profile }) {
   const about = profile?.about || {};
   const highlights = about.highlights || [];
   const statistics = about.statistics || [];
@@ -65,14 +66,18 @@ export const About = ({ profile }) => {
 
             {/* Custom Information Fields */}
             {customFields.length > 0 && (
-              <div className="grid sm:grid-cols-2 gap-3">
+              <div className="grid sm:grid-cols-2 gap-3.5">
                 {customFields.map((field, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center justify-between px-4 py-3 rounded-xl glass text-sm"
+                    className="flex flex-col gap-1 px-4 py-3.5 rounded-xl glass border border-border/50 text-sm"
                   >
-                    <span className="text-muted-foreground">{field.label}</span>
-                    <span className="font-medium text-foreground">{field.value}</span>
+                    <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                      {field.label}
+                    </span>
+                    <span className="font-medium text-foreground leading-snug break-words">
+                      {field.value}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -83,9 +88,11 @@ export const About = ({ profile }) => {
           <div className="space-y-6">
             {about.profileImage && about.profileImage !== profile?.hero?.profileImage && (
               <div className="glass rounded-2xl p-2 glow-border max-w-sm mx-auto lg:mx-0">
-                <img
-                  src={resolveAssetUrl(about.profileImage)}
+                <OptimizedImage
+                  src={about.profileImage}
                   alt="About profile"
+                  width={384}
+                  height={224}
                   className="w-full h-56 object-cover rounded-xl"
                 />
               </div>
@@ -116,4 +123,4 @@ export const About = ({ profile }) => {
       </div>
     </section>
   );
-};
+});

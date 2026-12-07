@@ -1,7 +1,8 @@
+import { memo, useMemo } from "react";
 import { Globe } from "lucide-react";
 import { getIconComponent } from "@/utils/iconMap";
 
-export const Footer = ({ settings, socialLinks = [] }) => {
+export const Footer = memo(function Footer({ settings, socialLinks = [] }) {
   const currentYear = new Date().getFullYear();
   const brandText = settings?.footer?.brandText || "NPK";
   const copyrightText =
@@ -13,8 +14,9 @@ export const Footer = ({ settings, socialLinks = [] }) => {
     { href: "#contact", label: "Contact" },
   ];
 
-  const visibleSocials = socialLinks.filter(
-    (s) => s.isVisible !== false && s.showInFooter !== false
+  const visibleSocials = useMemo(
+    () => socialLinks.filter((s) => s.isVisible !== false && s.showInFooter !== false),
+    [socialLinks]
   );
 
   return (
@@ -67,4 +69,4 @@ export const Footer = ({ settings, socialLinks = [] }) => {
       </div>
     </footer>
   );
-};
+});

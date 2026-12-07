@@ -1,7 +1,21 @@
+import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import { Admin } from "../models/Admin.js";
 import { AppError } from "../utils/AppError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+
+const getJwtSecret = () => {
+  if (process.env.JWT_SECRET) {
+    return process.env.JWT_SECRET;
+  }
+  if (process.env.VERCEL && process.env.MONGODB_URI) {
+    return crypto
+      .createHmac("sha256", "portfolio-vercel-jwt-v1")
+      .update(process.env.MONGODB_URI)
+      .digest("hex");
+  }
+  throw new Error("JWT_SECRET is not configured");
+};
 
 export const getCookieName = () => process.env.COOKIE_NAME || "portfolio_admin_token";
 
@@ -20,10 +34,7 @@ export const getCookieOptions = () => {
 };
 
 export const signAdminToken = (admin) => {
-  const secret = process.env.JWT_SECRET;
-  if (!secret) {
-    throw new Error("JWT_SECRET is not configured");
-  }
+  const secret = getJwtSecret();
   return jwt.sign(
     {
       sub: admin._id.toString(),
@@ -55,7 +66,7 @@ export const protectAdmin = asyncHandler(async (req, res, next) => {
 
   let decoded;
   try {
-    decoded = jwt.verify(token, process.env.JWT_SECRET);
+    decoded = jwt.verify(token, getJwtSecret());
   } catch (err) {
     throw new AppError("Session expired or invalid token. Please sign in again.", 401);
   }
@@ -81,7 +92,7 @@ export const optionalAdmin = async (req, res, next) => {
   try {
     const token = extractToken(req);
     if (!token) return next();
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, getJwtSecret());
     const admin = await Admin.findById(decoded.sub);
     if (admin && admin.role === "admin" && decoded.tv === admin.tokenVersion) {
       req.admin = admin;

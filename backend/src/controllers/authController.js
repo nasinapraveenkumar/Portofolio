@@ -36,6 +36,7 @@ export const login = asyncHandler(async (req, res) => {
     message: "Signed in successfully",
     data: {
       admin: admin.toSafeJSON(),
+      token,
     },
   });
 });
@@ -91,5 +92,8 @@ export const changePassword = asyncHandler(async (req, res) => {
   res.json({
     success: true,
     message: "Password updated successfully",
+    data: {
+      token,
+    },
   });
 });

@@ -1,10 +1,10 @@
-import { useMemo, useState } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
 import { ArrowUpRight, Calendar, ChevronLeft, ChevronRight, Github, Layers, X } from "lucide-react";
 import { AnimatedBorderButton } from "@/components/AnimatedBorderButton";
 import { RichTextContent } from "@/components/RichTextContent";
-import { resolveAssetUrl } from "@/services/api";
+import { OptimizedImage } from "@/components/OptimizedImage";
 
-export const Projects = ({ projects = [] }) => {
+export const Projects = memo(function Projects({ projects = [] }) {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [showAll, setShowAll] = useState(false);
   const [activeProject, setActiveProject] = useState(null);
@@ -32,10 +32,10 @@ export const Projects = ({ projects = [] }) => {
       ? projects.length > filtered.length
       : projects.filter((p) => p.category === selectedCategory).length > filtered.length);
 
-  const openModal = (project) => {
+  const openModal = useCallback((project) => {
     setActiveProject(project);
     setActiveImgIdx(0);
-  };
+  }, []);
 
   const modalImages = useMemo(() => {
     if (!activeProject) return [];
@@ -94,9 +94,8 @@ export const Projects = ({ projects = [] }) => {
         {/* Projects Grid */}
         <div className="grid md:grid-cols-2 gap-8">
           {filtered.map((project, idx) => {
-            const cover = resolveAssetUrl(
-              project.thumbnail || project.images?.[0] || "/projects/praveen1.png"
-            );
+            const rawCover =
+              project.thumbnail || project.images?.[0] || "/projects/praveen1.png";
             return (
               <div
                 key={project._id || idx}
@@ -105,9 +104,11 @@ export const Projects = ({ projects = [] }) => {
               >
                 {/* Image */}
                 <div className="relative overflow-hidden aspect-video">
-                  <img
-                    src={cover}
+                  <OptimizedImage
+                    src={rawCover}
                     alt={project.title}
+                    width={1200}
+                    height={675}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                   />
                   <div
@@ -262,9 +263,12 @@ export const Projects = ({ projects = [] }) => {
               {modalImages.length > 0 && (
                 <div className="space-y-3">
                   <div className="relative aspect-video rounded-2xl overflow-hidden bg-surface">
-                    <img
-                      src={resolveAssetUrl(modalImages[activeImgIdx])}
+                    <OptimizedImage
+                      src={modalImages[activeImgIdx]}
                       alt={activeProject.title}
+                      width={1200}
+                      height={675}
+                      loading="eager"
                       className="w-full h-full object-cover"
                     />
                     {modalImages.length > 1 && (
@@ -304,9 +308,11 @@ export const Projects = ({ projects = [] }) => {
                             i === activeImgIdx ? "border-primary" : "border-transparent opacity-60"
                           }`}
                         >
-                          <img
-                            src={resolveAssetUrl(img)}
+                          <OptimizedImage
+                            src={img}
                             alt=""
+                            width={80}
+                            height={56}
                             className="w-full h-full object-cover"
                           />
                         </button>
@@ -369,4 +375,4 @@ export const Projects = ({ projects = [] }) => {
       )}
     </section>
   );
-};
+});

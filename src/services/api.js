@@ -1,4 +1,35 @@
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+const TOKEN_STORAGE_KEY = "portfolio_admin_token_v1";
+
+const getStoredToken = () => {
+  try {
+    return typeof sessionStorage !== "undefined"
+      ? sessionStorage.getItem(TOKEN_STORAGE_KEY) || ""
+      : "";
+  } catch {
+    return "";
+  }
+};
+
+const setStoredToken = (token) => {
+  try {
+    if (typeof sessionStorage !== "undefined" && token) {
+      sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
+    }
+  } catch {
+    // Ignore storage restriction errors
+  }
+};
+
+const clearStoredToken = () => {
+  try {
+    if (typeof sessionStorage !== "undefined") {
+      sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage restriction errors
+  }
+};
 
 export const resolveAssetUrl = (url) => {
   if (!url) return "";
@@ -16,26 +47,44 @@ export const getResumeDownloadUrl = () => `${API_BASE}/api/public/resume/downloa
 export async function apiRequest(endpoint, options = {}) {
   const url = `${API_BASE}${endpoint}`;
   const isFormData = options.body instanceof FormData;
+  const token = getStoredToken();
+  const needsAuthHeader =
+    Boolean(token) &&
+    (endpoint.startsWith("/api/admin") ||
+      endpoint.startsWith("/api/auth") ||
+      endpoint.includes("preview=true"));
 
   const headers = {
     ...(isFormData ? {} : { "Content-Type": "application/json" }),
+    ...(needsAuthHeader ? { Authorization: `Bearer ${token}` } : {}),
     ...(options.headers || {}),
   };
 
-  const response = await fetch(url, {
-    ...options,
-    headers,
-    credentials: "include",
-    body:
-      options.body && !isFormData && typeof options.body !== "string"
-        ? JSON.stringify(options.body)
-        : options.body,
-  });
+  let response;
+  try {
+    response = await fetch(url, {
+      ...options,
+      headers,
+      credentials: "include",
+      body:
+        options.body && !isFormData && typeof options.body !== "string"
+          ? JSON.stringify(options.body)
+          : options.body,
+    });
+  } catch {
+    throw new Error(
+      "Unable to reach the server right now. Check your connection or backend status and try again."
+    );
+  }
 
   const contentType = response.headers.get("content-type") || "";
   const data = contentType.includes("application/json")
     ? await response.json()
     : { success: response.ok, message: await response.text() };
+
+  if (response.status === 401 && !endpoint.startsWith("/api/auth/login")) {
+    clearStoredToken();
+  }
 
   if (!response.ok) {
     const error = new Error(data.message || `Request failed (${response.status})`);
@@ -48,19 +97,46 @@ export async function apiRequest(endpoint, options = {}) {
 }
 
 export const publicApi = {
-  getPortfolio: (preview = false) =>
-    apiRequest(`/api/public/portfolio${preview ? "?preview=true" : ""}`),
+  getPortfolio: async (preview = false) => {
+    if (!preview && !API_BASE && typeof window !== "undefined" && window.__PORTFOLIO_PREFETCH__) {
+      const prefetchPromise = window.__PORTFOLIO_PREFETCH__;
+      window.__PORTFOLIO_PREFETCH__ = null;
+      const prefetched = await prefetchPromise;
+      if (prefetched && prefetched.success && prefetched.data) {
+        return prefetched;
+      }
+    }
+    return apiRequest(`/api/public/portfolio${preview ? "?preview=true" : ""}`);
+  },
   submitContact: (payload) =>
     apiRequest("/api/public/contact", { method: "POST", body: payload }),
 };
 
 export const authApi = {
-  login: (credentials) =>
-    apiRequest("/api/auth/login", { method: "POST", body: credentials }),
-  logout: () => apiRequest("/api/auth/logout", { method: "POST" }),
+  login: async (credentials) => {
+    const res = await apiRequest("/api/auth/login", {
+      method: "POST",
+      body: credentials,
+    });
+    if (res?.data?.token) setStoredToken(res.data.token);
+    return res;
+  },
+  logout: async () => {
+    try {
+      return await apiRequest("/api/auth/logout", { method: "POST" });
+    } finally {
+      clearStoredToken();
+    }
+  },
   me: () => apiRequest("/api/auth/me"),
-  changePassword: (payload) =>
-    apiRequest("/api/auth/password", { method: "PUT", body: payload }),
+  changePassword: async (payload) => {
+    const res = await apiRequest("/api/auth/password", {
+      method: "PUT",
+      body: payload,
+    });
+    if (res?.data?.token) setStoredToken(res.data.token);
+    return res;
+  },
 };
 
 export const adminApi = {

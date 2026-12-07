@@ -1,27 +1,17 @@
-import { useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/Button";
 import { ArrowRight, ChevronDown, Download, Eye, Globe, X } from "lucide-react";
 import { AnimatedBorderButton } from "@/components/AnimatedBorderButton";
 import { RichTextContent } from "@/components/RichTextContent";
+import { OptimizedImage } from "@/components/OptimizedImage";
 import { getResumeDownloadUrl, resolveAssetUrl } from "@/services/api";
 import { getIconComponent } from "@/utils/iconMap";
 
-export const Hero = ({ profile, skills = [], socialLinks = [], settings }) => {
-  const hero = profile?.hero || {};
-  const resume = profile?.resume || {};
-  const backgroundStyle = settings?.appearance?.backgroundStyle || "particles";
-
-  const animatedTexts = useMemo(() => {
-    if (Array.isArray(hero.animatedTexts) && hero.animatedTexts.length > 0) {
-      return hero.animatedTexts;
-    }
-    return [hero.headlineSerif || "precision."];
-  }, [hero.animatedTexts, hero.headlineSerif]);
-
+const AnimatedHeadlinePhrase = memo(function AnimatedHeadlinePhrase({
+  animatedTexts,
+  fallbackPhrase,
+}) {
   const [phraseIdx, setPhraseIdx] = useState(0);
-  const [showResumePreview, setShowResumePreview] = useState(false);
-  const [downloadingResume, setDownloadingResume] = useState(false);
-  const [resumeError, setResumeError] = useState("");
 
   useEffect(() => {
     if (animatedTexts.length <= 1) return;
@@ -31,25 +21,36 @@ export const Hero = ({ profile, skills = [], socialLinks = [], settings }) => {
     return () => clearInterval(interval);
   }, [animatedTexts]);
 
-  const particles = useMemo(
-    () =>
-      [...Array(30)].map((_, i) => ({
-        id: i,
-        left: `${(i * 37) % 100}%`,
-        top: `${(i * 53) % 100}%`,
-        duration: 15 + (i % 10) * 2,
-        delay: (i % 5) * 0.9,
-      })),
-    []
+  return (
+    <span className="font-serif italic font-normal text-white transition-opacity duration-500">
+      {animatedTexts[phraseIdx] || fallbackPhrase || "precision."}
+    </span>
   );
+});
+
+export const Hero = memo(function Hero({ profile, skills = [], socialLinks = [] }) {
+  const hero = profile?.hero || {};
+  const resume = profile?.resume || {};
+
+  const animatedTexts = useMemo(() => {
+    if (Array.isArray(hero.animatedTexts) && hero.animatedTexts.length > 0) {
+      return hero.animatedTexts;
+    }
+    return [hero.headlineSerif || "precision."];
+  }, [hero.animatedTexts, hero.headlineSerif]);
+
+  const [showResumePreview, setShowResumePreview] = useState(false);
+  const [downloadingResume, setDownloadingResume] = useState(false);
+  const [resumeError, setResumeError] = useState("");
 
   const marqueeSkills = useMemo(() => {
     const visible = skills.filter((s) => s.isVisible !== false && s.showInMarquee !== false);
     return visible.map((s) => s.name);
   }, [skills]);
 
-  const heroSocials = socialLinks.filter(
-    (s) => s.isVisible !== false && s.showInHero !== false
+  const heroSocials = useMemo(
+    () => socialLinks.filter((s) => s.isVisible !== false && s.showInHero !== false),
+    [socialLinks]
   );
 
   const primaryBtn = hero.primaryButton || { text: "Contact Me", link: "#contact" };
@@ -60,7 +61,7 @@ export const Hero = ({ profile, skills = [], socialLinks = [], settings }) => {
     secondaryBtn.enabled !== false &&
     (hasResume || Boolean(secondaryBtn.link));
 
-  const navigateLink = (link) => {
+  const navigateLink = useCallback((link) => {
     if (!link) return;
     if (link.startsWith("#")) {
       const target = document.querySelector(link);
@@ -68,9 +69,9 @@ export const Hero = ({ profile, skills = [], socialLinks = [], settings }) => {
     } else {
       window.open(link, "_blank", "noopener,noreferrer");
     }
-  };
+  }, []);
 
-  const handleSecondaryAction = async () => {
+  const handleSecondaryAction = useCallback(async () => {
     setResumeError("");
     if (hasResume) {
       setDownloadingResume(true);
@@ -100,51 +101,12 @@ export const Hero = ({ profile, skills = [], socialLinks = [], settings }) => {
     } else if (secondaryBtn.link) {
       navigateLink(secondaryBtn.link);
     }
-  };
+  }, [hasResume, navigateLink, resume.fileName, secondaryBtn.link]);
 
   return (
     <section className="relative min-h-screen flex items-center overflow-hidden">
-      {/* Bg */}
-      <div className="absolute inset-0">
-        {hero.backgroundImage && (
-          <img
-            src={resolveAssetUrl(hero.backgroundImage)}
-            alt="Hero background"
-            className="w-full h-full object-cover opacity-40"
-          />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-b from-background/20 via-background/80 to-background" />
-      </div>
-
-      {/* Animated Background Particles */}
-      {backgroundStyle === "particles" && (
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          {particles.map((p) => (
-            <div
-              key={p.id}
-              className="absolute w-1.5 h-1.5 rounded-full opacity-60"
-              style={{
-                backgroundColor: "var(--color-primary)",
-                left: p.left,
-                top: p.top,
-                animation: `slow-drift ${p.duration}s ease-in-out infinite`,
-                animationDelay: `${p.delay}s`,
-              }}
-            />
-          ))}
-        </div>
-      )}
-
-      {backgroundStyle === "grid" && (
-        <div
-          className="absolute inset-0 pointer-events-none opacity-15"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, var(--color-border) 1px, transparent 1px), linear-gradient(to bottom, var(--color-border) 1px, transparent 1px)",
-            backgroundSize: "48px 48px",
-          }}
-        />
-      )}
+      {/* Subtle bottom fade over the interactive constellation background */}
+      <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/70 to-transparent pointer-events-none" />
 
       {/* Content */}
       <div className="container mx-auto px-6 pt-32 pb-20 relative z-10">
@@ -170,9 +132,10 @@ export const Hero = ({ profile, skills = [], socialLinks = [], settings }) => {
                 <br />
                 {hero.headlineMiddle || "experiences with"}
                 <br />
-                <span className="font-serif italic font-normal text-white transition-all duration-500">
-                  {animatedTexts[phraseIdx] || hero.headlineSerif || "precision."}
-                </span>
+                <AnimatedHeadlinePhrase
+                  animatedTexts={animatedTexts}
+                  fallbackPhrase={hero.headlineSerif}
+                />
               </h1>
               <div className="text-lg text-muted-foreground max-w-lg animate-fade-in animation-delay-200">
                 <RichTextContent html={hero.shortIntroduction} />
@@ -248,9 +211,12 @@ export const Hero = ({ profile, skills = [], socialLinks = [], settings }) => {
               to-primary/10 blur-2xl animate-pulse"
               />
               <div className="relative glass rounded-3xl p-2 glow-border">
-                <img
-                  src={resolveAssetUrl(hero.profileImage || "/profile-photo.png")}
+                <OptimizedImage
+                  src={hero.profileImage || "/profile-photo.png"}
                   alt={hero.fullName || "PRAVEEN KUMAR"}
+                  width={800}
+                  height={984}
+                  priority
                   className="w-full aspect-[4/5] object-cover rounded-2xl"
                 />
 
@@ -372,4 +338,4 @@ export const Hero = ({ profile, skills = [], socialLinks = [], settings }) => {
       )}
     </section>
   );
-};
+});

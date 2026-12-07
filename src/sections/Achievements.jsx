@@ -1,8 +1,10 @@
+import { memo } from "react";
 import { Calendar, ExternalLink, Trophy } from "lucide-react";
 import { RichTextContent } from "@/components/RichTextContent";
+import { OptimizedImage } from "@/components/OptimizedImage";
 import { resolveAssetUrl } from "@/services/api";
 
-export const Achievements = ({ achievements = [] }) => {
+export const Achievements = memo(function Achievements({ achievements = [] }) {
   if (achievements.length === 0) return null;
 
   return (
@@ -28,9 +30,11 @@ export const Achievements = ({ achievements = [] }) => {
             >
               {item.image && (
                 <div className="aspect-video overflow-hidden bg-surface">
-                  <img
-                    src={resolveAssetUrl(item.image)}
+                  <OptimizedImage
+                    src={item.image}
                     alt={item.title}
+                    width={800}
+                    height={450}
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -90,4 +94,4 @@ export const Achievements = ({ achievements = [] }) => {
       </div>
     </section>
   );
-};
+});

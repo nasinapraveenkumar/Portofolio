@@ -18,6 +18,10 @@ import { sanitizePlainText } from "../utils/sanitize.js";
 import { UPLOADS_ROOT } from "../utils/fileHelper.js";
 import { UploadedAsset } from "../models/UploadedAsset.js";
 import { logActivity } from "../utils/activityLogger.js";
+import {
+  getCachedPublicPortfolio,
+  setCachedPublicPortfolio,
+} from "../utils/portfolioCache.js";
 
 const getStatusFilter = (req) => {
   const isPreview = req.query.preview === "true" && Boolean(req.admin);
@@ -27,6 +31,19 @@ const getStatusFilter = (req) => {
 export const getFullPortfolio = asyncHandler(async (req, res) => {
   const statusFilter = getStatusFilter(req);
   const isPreview = req.query.preview === "true" && Boolean(req.admin);
+
+  if (!isPreview) {
+    const cached = getCachedPublicPortfolio();
+    if (cached) {
+      res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
+      res.setHeader("X-Cache", "HIT");
+      return res.json({
+        success: true,
+        previewMode: false,
+        data: cached,
+      });
+    }
+  }
 
   const [
     profile,
@@ -54,22 +71,32 @@ export const getFullPortfolio = asyncHandler(async (req, res) => {
     SocialLink.find({ isVisible: true }).sort({ displayOrder: 1, createdAt: -1 }).lean(),
   ]);
 
+  const payload = {
+    profile,
+    settings,
+    skills,
+    projects,
+    experience,
+    education,
+    certifications,
+    achievements,
+    services,
+    testimonials,
+    socialLinks,
+  };
+
+  if (isPreview) {
+    res.setHeader("Cache-Control", "no-store");
+  } else {
+    setCachedPublicPortfolio(payload);
+    res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
+    res.setHeader("X-Cache", "MISS");
+  }
+
   res.json({
     success: true,
     previewMode: isPreview,
-    data: {
-      profile,
-      settings,
-      skills,
-      projects,
-      experience,
-      education,
-      certifications,
-      achievements,
-      services,
-      testimonials,
-      socialLinks,
-    },
+    data: payload,
   });
 });
 

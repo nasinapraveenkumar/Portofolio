@@ -1,5 +1,24 @@
 import { resolveAssetUrl } from "@/services/api";
 
+const BASE_GOOGLE_FONTS = new Set(["Inter", "Playfair Display"]);
+const OPTIONAL_FONT_SPEC = {
+  "Space Grotesk": "Space+Grotesk:wght@400;500;600;700",
+  "Plus Jakarta Sans": "Plus+Jakarta+Sans:wght@400;500;600;700",
+  "JetBrains Mono": "JetBrains+Mono:wght@400;500;600",
+};
+
+const ensureFontLoaded = (fontName) => {
+  if (!fontName || BASE_GOOGLE_FONTS.has(fontName)) return;
+  const spec = OPTIONAL_FONT_SPEC[fontName] || `${encodeURIComponent(fontName)}:wght@400;500;600;700`;
+  const id = `dynamic-font-${fontName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+  if (document.getElementById(id)) return;
+  const link = document.createElement("link");
+  link.id = id;
+  link.rel = "stylesheet";
+  link.href = `https://fonts.googleapis.com/css2?family=${spec}&display=swap`;
+  document.head.appendChild(link);
+};
+
 const upsertMeta = (attrName, attrValue, content) => {
   if (!content) return;
   let el = document.querySelector(`meta[${attrName}="${attrValue}"]`);
@@ -56,18 +75,51 @@ export const applySiteSettings = (settings) => {
     }
   }
 
+  const isLightHex = (hex) => {
+    if (typeof hex !== "string") return false;
+    const clean = hex.replace("#", "").trim();
+    if (![3, 6].includes(clean.length)) return false;
+    const full =
+      clean.length === 3
+        ? clean
+            .split("")
+            .map((c) => c + c)
+            .join("")
+        : clean;
+    const r = parseInt(full.slice(0, 2), 16);
+    const g = parseInt(full.slice(2, 4), 16);
+    const b = parseInt(full.slice(4, 6), 16);
+    if ([r, g, b].some(Number.isNaN)) return false;
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return luminance > 0.62;
+  };
+
   if (appearance) {
     const root = document.documentElement;
-    if (appearance.primaryColor) {
-      root.style.setProperty("--color-primary", appearance.primaryColor);
-      root.style.setProperty("--color-secondary-foreground", appearance.primaryColor);
-    }
-    if (appearance.secondaryColor) {
-      root.style.setProperty("--color-secondary", appearance.secondaryColor);
-    }
-    if (appearance.accentColor) {
-      root.style.setProperty("--color-highlight", appearance.accentColor);
-    }
+    const rawPrimary = appearance.primaryColor?.trim().toLowerCase();
+    const effectivePrimary =
+      !rawPrimary || rawPrimary === "#20b2a6"
+        ? "#e4e4e7"
+        : appearance.primaryColor;
+    const rawSecondary = appearance.secondaryColor?.trim().toLowerCase();
+    const effectiveSecondary =
+      !rawSecondary || rawSecondary === "#1f2830"
+        ? "#181a1f"
+        : appearance.secondaryColor;
+    const rawAccent = appearance.accentColor?.trim().toLowerCase();
+    const effectiveAccent =
+      !rawAccent || rawAccent === "#f5a623"
+        ? "#d4d4d8"
+        : appearance.accentColor;
+
+    root.style.setProperty("--color-primary", effectivePrimary);
+    root.style.setProperty("--color-secondary-foreground", effectivePrimary);
+    root.style.setProperty(
+      "--color-primary-foreground",
+      isLightHex(effectivePrimary) ? "#09090b" : "#ffffff"
+    );
+    root.style.setProperty("--color-secondary", effectiveSecondary);
+    root.style.setProperty("--color-highlight", effectiveAccent);
 
     if (appearance.theme === "light") {
       root.setAttribute("data-theme", "light");
@@ -80,19 +132,21 @@ export const applySiteSettings = (settings) => {
       root.style.setProperty("--color-border", "#cbd5e1");
     } else {
       root.setAttribute("data-theme", "dark");
-      root.style.setProperty("--color-background", "#0f1418");
-      root.style.setProperty("--color-foreground", "#f0f2f5");
-      root.style.setProperty("--color-card", "#141a1f");
-      root.style.setProperty("--color-surface", "#1a2329");
-      root.style.setProperty("--color-muted", "#252e37");
-      root.style.setProperty("--color-muted-foreground", "#7a8491");
-      root.style.setProperty("--color-border", "#242b32");
+      root.style.setProperty("--color-background", "#000000");
+      root.style.setProperty("--color-foreground", "#f5f5f5");
+      root.style.setProperty("--color-card", "#0d0e11");
+      root.style.setProperty("--color-surface", "#14161a");
+      root.style.setProperty("--color-muted", "#1c1f26");
+      root.style.setProperty("--color-muted-foreground", "#9ca3af");
+      root.style.setProperty("--color-border", "#262930");
     }
 
     if (appearance.fontFamily) {
+      ensureFontLoaded(appearance.fontFamily);
       document.body.style.fontFamily = `"${appearance.fontFamily}", sans-serif`;
     }
     if (appearance.serifFont) {
+      ensureFontLoaded(appearance.serifFont);
       root.style.setProperty("--font-serif-custom", `"${appearance.serifFont}", serif`);
     }
 

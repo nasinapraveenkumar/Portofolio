@@ -1,8 +1,9 @@
+import { memo } from "react";
 import { Check, Code2 } from "lucide-react";
 import { RichTextContent } from "@/components/RichTextContent";
 import { getIconComponent } from "@/utils/iconMap";
 
-export const Services = ({ services = [] }) => {
+export const Services = memo(function Services({ services = [] }) {
   if (services.length === 0) return null;
 
   return (
@@ -58,4 +59,4 @@ export const Services = ({ services = [] }) => {
       </div>
     </section>
   );
-};
+});

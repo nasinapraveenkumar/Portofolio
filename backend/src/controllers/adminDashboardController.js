@@ -16,6 +16,7 @@ import { AppError } from "../utils/AppError.js";
 import { sanitizePlainText, sanitizeRichHtml } from "../utils/sanitize.js";
 import { deleteUploadedFile } from "../utils/fileHelper.js";
 import { logActivity } from "../utils/activityLogger.js";
+import { invalidatePortfolioCache } from "../utils/portfolioCache.js";
 
 const computeProfileCompletion = async () => {
   const [profile, skillsCount, projectsCount, expCount, eduCount, socialCount] = await Promise.all([
@@ -295,6 +296,7 @@ export const updateProfile = asyncHandler(async (req, res) => {
     { $set: updateData },
     { new: true, runValidators: true }
   );
+  invalidatePortfolioCache();
 
   await logActivity({
     action: "update",
@@ -403,6 +405,7 @@ export const updateSiteSettings = asyncHandler(async (req, res) => {
     { $set: updateData },
     { new: true, runValidators: true }
   );
+  invalidatePortfolioCache();
 
   await logActivity({
     action: "settings",
@@ -437,6 +440,7 @@ export const reorderSections = asyncHandler(async (req, res) => {
     { $set: { sections: normalized } },
     { new: true }
   );
+  invalidatePortfolioCache();
 
   await logActivity({
     action: "reorder",
